@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>First Impression</title>
-<meta name="claude:search" content="A playable law trivia game. Players get seven legal prompts against a 30 second clock, and the rarity of each correct answer decides how many stairs a small lawyer climbs, from small claims up to the Supreme Court. Dark full-screen staircase where the view moves up and lamps light each court as it is reached. A daily rare-answer game in the family of Krillion, with one new set each day and a shareable result.">
+<meta name="claude:search" content="A playable law trivia game. Players get seven legal prompts against a 30 second clock, and the rarity of each correct answer decides how far a small lawyer leaps up through a night sky, from small claims to the Supreme Court 10,000 feet up. Each court sits on its own cloud, and the view flies up to reveal it. A daily rare-answer game in the family of Krillion, with one new set each day and a shareable result.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Libre+Franklin:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Courier+Prime:wght@700&family=Libre+Franklin:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:dark;--night:#12070b;--ink:#f5ebe6;--dim:#b9a3a6;--gold:#f2c14e}
 *{box-sizing:border-box;min-width:0}
@@ -10,26 +10,46 @@ html,body{height:100%}
 body{margin:0;background:var(--night);color:var(--ink);font:16px/1.5 'Libre Franklin',system-ui,sans-serif;overflow:hidden}
 #app{position:relative;height:var(--vh,100%);overflow:hidden}
 #scene{position:absolute;inset:0;width:100%;height:100%}
-#wall{transition:fill 1.6s}
-#cam.pan{transition:transform 1.8s cubic-bezier(.5,0,.2,1)}
-.lv{opacity:0;transition:opacity 1.2s}.lv.next{opacity:.3}.lv.on{opacity:1}
-.lv .lit{opacity:0;transition:opacity 1.2s .3s}.lv.on .lit{opacity:1}
-.walk #legA,.walk #legB{animation:s .16s infinite alternate}.walk #legB{animation-direction:alternate-reverse}
-#legA,#legB{transform-box:fill-box;transform-origin:50% 0}
-@keyframes s{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+.sky{transition:opacity 1.4s}
+#cam.pan,#far.pan{transition:transform 2.4s cubic-bezier(.6,0,.15,1)}
+.lv{opacity:.42;transition:opacity .8s}.lv.on{opacity:1}
+.lit{opacity:.12;transition:opacity .9s .15s}.on .lit{opacity:1}
+#lines{opacity:0;transition:opacity .25s}.fly #lines{opacity:1}
+#body{transform-box:fill-box;transform-origin:50% 100%}
+.fly #body{animation:f .5s ease-out both}@keyframes f{0%{transform:scale(1.15,.7)}35%{transform:scale(.82,1.25)}100%{transform:scale(.94,1.08)}}
+.land #body{animation:l .45s ease-out both}@keyframes l{0%{transform:scale(1.2,.72)}60%{transform:scale(.95,1.06)}100%{transform:none}}
+.fly #puff{opacity:0}#puff{transition:opacity .2s}
+#legA,#legB{transform-box:fill-box;transform-origin:50% 0;transition:transform .2s}.fly #legA{transform:rotate(38deg)}.fly #legB{transform:rotate(-16deg)}
 header{position:absolute;inset:0 0 auto;padding:18px 20px 40px;text-align:center;background:linear-gradient(#12070bee,#12070b00);pointer-events:none}
 h1,h2{font-family:'Libre Caslon Text',Georgia,serif;line-height:1.12;margin:0;text-wrap:balance}
 h1{font-size:clamp(25px,4vw,36px)}
 header p{margin:4px 0 0;color:var(--dim)}
 h1.new{animation:n 1.4s}@keyframes n{0%{opacity:0;transform:translateY(-18px)}40%{color:var(--gold)}100%{opacity:1;transform:none}}
-main{position:absolute;inset:auto 0 0;max-height:62%;overflow-y:auto;padding:72px 20px 26px;background:linear-gradient(#12070b00,#12070b 80px)}
-#play{max-width:520px;margin:auto;text-align:center}
+main{position:absolute;inset:auto 0 0;max-height:74%;overflow-y:auto;padding:72px 20px 26px;background:linear-gradient(#12070b00,#12070b 80px)}
+#play{max-width:540px;margin:auto;text-align:center}
 h2{font-size:clamp(22px,3.4vw,29px)}
 #play p{margin:10px 0 0;color:var(--dim)}
-form{margin:16px 0 0}
-input{display:block;width:100%;font:600 20px 'Libre Franklin',sans-serif;height:52px;padding:0 14px;border:0;border-radius:8px 8px 0 0;background:#2b161c;color:var(--ink);text-align:center}
-input::placeholder{color:#a58b90}
-#clock{height:4px;background:#2b161c;overflow:hidden}#clock i{display:block;height:100%;background:var(--gold);transform-origin:0 0}
+#f{position:relative;margin:12px auto 0;max-width:430px}
+#answer{position:absolute;inset:0 0 auto;width:100%;height:112px;opacity:0;font-size:16px;z-index:2;cursor:text}
+#top{position:relative;height:112px;overflow:hidden}
+#carriage{position:absolute;left:50%;top:0;width:300px;height:112px;margin-left:-20px;transition:transform .07s linear}
+#carriage.ret{transition:transform .32s cubic-bezier(.3,0,.4,1)}
+#sheet{position:absolute;inset:14px 0 14px;background:#f4ead8;border-radius:3px 3px 0 0;overflow:hidden}
+#ink{position:absolute;left:20px;bottom:11px;margin:0;font:700 19px/24px 'Courier Prime','Courier New',monospace;color:#251a1c;white-space:pre;text-align:left}
+#roller{position:absolute;left:-34px;right:-34px;bottom:0;height:20px;border-radius:5px;background:linear-gradient(#5b5056,#1f181c 60%,#0d090b)}
+#roller::before,#roller::after{content:'';position:absolute;top:-4px;width:14px;height:28px;border-radius:4px;background:linear-gradient(#d8cdc6,#7c6d6b)}#roller::before{left:-12px}#roller::after{right:-12px}
+#guide{position:absolute;left:50%;bottom:17px;width:22px;height:9px;margin-left:-11px;border:2px solid #b9aaa5;border-top:0}
+#arm{position:absolute;left:50%;bottom:-58px;width:4px;height:84px;margin-left:-2px;background:linear-gradient(#e8ddd6 12px,#8d7d7b 12px);border-radius:2px;transform-origin:50% 100%;transform:rotate(80deg);opacity:0}
+#machine{position:relative;background:linear-gradient(#7a1c30,#4c0f1d);border-radius:16px 16px 12px 12px;padding:22px 10px 12px;box-shadow:inset 0 2px 0 #b34a60}
+#machine::before{content:'';position:absolute;left:50%;top:0;width:150px;height:16px;margin-left:-75px;border-radius:0 0 75px 75px;background:repeating-linear-gradient(90deg,#1a0a0e 0 4px,#6b5a5a 4px 6px)}
+.keys{display:flex;justify-content:center;gap:5px;margin-top:5px}
+.keys button{flex:0 1 33px;height:31px;min-height:0;padding:0;border-radius:16px;background:#f4ead8;color:#251a1c;font:700 15px 'Courier Prime','Courier New',monospace;box-shadow:0 0 0 2px #a39591,0 5px 0 1px #1d070d;touch-action:manipulation;user-select:none}
+.keys button:hover{filter:none}.keys .w{flex:0 1 74px;font-size:13px}.keys .sp{flex:0 1 190px}
+.keys .dn{transform:translateY(4px);box-shadow:0 0 0 2px #a39591,0 1px 0 1px #1d070d;background:#dccdb6}
+@media(pointer:coarse){.keys{gap:4px;margin-top:7px}.keys button{height:36px}}
+@media(max-height:690px) and (pointer:fine){.keys{display:none}#machine{padding-bottom:4px}}
+#clock{height:4px;background:#2b161c;overflow:hidden;margin-top:12px;border-radius:2px}#clock i{display:block;height:100%;background:var(--gold);transform-origin:0 0}
+#mute{position:absolute;z-index:3;right:10px;top:12px;min-height:44px;padding:0 10px;background:none;color:var(--dim);font-size:14px;font-weight:600}
 button{font:700 16px 'Libre Franklin',sans-serif;min-height:48px;padding:0 24px;border:0;border-radius:8px;background:var(--gold);color:#1a0d10;cursor:pointer}
 button:hover{filter:brightness(1.1)}
 button.alt{background:none;color:var(--ink);padding:0 14px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#7c5f66}
@@ -41,30 +61,33 @@ button.alt{background:none;color:var(--ink);padding:0 14px;text-decoration:under
 summary{cursor:pointer;padding:10px;color:var(--dim)}ul{list-style:none;padding:0;margin:4px 0 0;text-align:left}li{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid #3a2229}li b{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body><div id="app">
-<svg id="scene" role="img" aria-label="A lawyer climbing dark stairs through the courts toward the Supreme Court">
-<defs><linearGradient id="fold"><stop offset="0" stop-color="#000" stop-opacity=".42"/><stop offset=".5" stop-color="#fff" stop-opacity=".035"/><stop offset="1" stop-color="#000" stop-opacity=".34"/></linearGradient>
+<svg id="scene" role="img" aria-label="A lawyer leaping between courts that sit on clouds, with the Supreme Court highest of all">
+<defs>
 <linearGradient id="col"><stop offset="0" stop-color="#f7ebe2"/><stop offset=".6" stop-color="#d9c2ba"/><stop offset="1" stop-color="#8d6c6c"/></linearGradient>
 <radialGradient id="glow"><stop offset="0" stop-color="#f2c14e" stop-opacity=".5"/><stop offset=".4" stop-color="#f2a04e" stop-opacity=".16"/><stop offset="1" stop-color="#f2a04e" stop-opacity="0"/></radialGradient></defs>
-<rect id="wall" x="-1500" y="0" width="3600" height="2400"/><g id="drape"></g>
-<g id="cam"><g id="stairs"></g>
-<g id="hero"><g id="face"><ellipse cx="0" cy="1" rx="22" ry="4" fill="#000" opacity=".22"/>
-<g id="legA"><path d="M-3-32 L-4-3 L6-3" stroke="#2b2026" stroke-width="8" fill="none" stroke-linejoin="round"/></g><g id="legB"><path d="M3-32 L3-3 L13-3" stroke="#40313a" stroke-width="8" fill="none" stroke-linejoin="round"/></g>
-<path d="M-14-30 Q-17-66-6-72 L8-72 Q17-64 14-30Z" fill="#2b2026"/><path d="M-1-72 L10-72 L6-52Z" fill="#fff"/><path d="M4-71 L7-70 L8-55 L5-50 L3-55Z" fill="#f2c14e"/>
-<path d="M-7-66 Q-19-52-12-38" stroke="#40313a" stroke-width="8" fill="none" stroke-linecap="round"/>
+<g id="skies"></g><g id="far"></g>
+<g id="cam"><g id="stages"></g>
+<g id="hero"><g id="lines" stroke="#f5ebe6" stroke-width="3" stroke-linecap="round" opacity="0"><path d="M-26 20v90M-8 34v150M10 26v110M27 14v70" opacity=".5"/></g>
+<g id="puff"><path d="M-46 14a13 13 0 0 1 8-20a18 18 0 0 1 31-4a20 20 0 0 1 34 3a13 13 0 0 1 17 17q-4 8-16 8h-62q-9 0-12-4z" fill="#cbc3da"/><path d="M-44 16q30 6 86-2q-4 5-14 4h-62q-7 0-10-2z" fill="#8d85a8"/></g>
+<g id="face"><g id="body">
+<g id="legA"><path d="M-3-32 L-4-3 L6-3" stroke="#3b4a86" stroke-width="8" fill="none" stroke-linejoin="round"/></g><g id="legB"><path d="M3-32 L3-3 L13-3" stroke="#2f3b6d" stroke-width="8" fill="none" stroke-linejoin="round"/></g>
+<path d="M-14-30 Q-17-66-6-72 L8-72 Q17-64 14-30Z" fill="#4a5ba3"/><path d="M-1-72 L10-72 L6-52Z" fill="#fff"/><path d="M4-71 L7-70 L8-55 L5-50 L3-55Z" fill="#f2c14e"/>
+<path d="M-7-66 Q-19-52-12-38" stroke="#2f3b6d" stroke-width="8" fill="none" stroke-linecap="round"/>
 <rect x="-29" y="-38" width="30" height="21" rx="3" fill="#8a5524"/><rect x="-29" y="-38" width="30" height="8" rx="3" fill="#a96c33"/><path d="M-19-38v-5h10v5" stroke="#5c3512" stroke-width="3" fill="none"/><rect x="-16" y="-33" width="5" height="6" fill="#f2c14e"/>
-<circle cx="3" cy="-84" r="13" fill="#c98e63"/><path d="M-11-83 Q-14-101 3-100 Q16-100 16-90 Q6-93 0-90 Q-2-82-7-78Z" fill="#2b2026"/><circle cx="10" cy="-84" r="1.8" fill="#2b2026"/><path d="M7-77q4 2 7-1" stroke="#1a1214" stroke-width="1.6" fill="none"/></g><text id="plus" y="-112" text-anchor="middle" fill="#f2c14e" stroke="#560614" stroke-width="5" paint-order="stroke" font-family="Libre Franklin,sans-serif" font-weight="700" font-size="30"></text></g></g></svg>
+<circle cx="3" cy="-84" r="13" fill="#c98e63"/><path d="M-11-83 Q-14-101 3-100 Q16-100 16-90 Q6-93 0-90 Q-2-82-7-78Z" fill="#8a4a2c"/><circle cx="10" cy="-84" r="1.8" fill="#1a0d10"/><path d="M7-77q4 2 7-1" stroke="#1a1214" stroke-width="1.6" fill="none"/></g></g><text id="plus" y="-112" text-anchor="middle" fill="#f2c14e" stroke="#560614" stroke-width="5" paint-order="stroke" font-family="Libre Franklin,sans-serif" font-weight="700" font-size="30"></text></g></g></svg>
+<button id="mute"></button>
 <header><h1 id="stage"></h1><p id="meta"></p></header>
 <main><div id="play" aria-live="polite"></div></main></div>
 <script src="prompts.js"></script>
 <script>{
-const $=i=>document.getElementById(i),TIERS=['Out of time','Obvious','Familiar','Uncommon','Rare','One of a kind'],PTS=[0,1,3,6,9,12],LEN=30;
-const TOP=50,STAGES=['Small claims','Trial court','Court of appeals','En banc review','Cert petition','Supreme Court'],WALLS=['#2a0d15','#2b1020','#231229','#161a30','#2b1a12','#43101c'];
+const $=i=>document.getElementById(i),TIERS=['Out of time','Obvious','Familiar','Uncommon','Rare','One of a kind'],LEAP=[0,100,500,1200,2200,4000],LEN=30;
+const SUMMIT=10000,GAP=2000,STAGES=['Small claims','Trial court','Court of appeals','En banc review','Cert petition','Supreme Court'],ft=n=>Math.round(n).toLocaleString('en-US')+' ft';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(vs|versus)\b/g,'v').trim().replace(/^(the|a|an) /,'').replace(/ (amendment|court)$/,'');
 for(const p of PROMPTS){p.all=[];p.map=new Map();p.a.forEach((s,i)=>s.split(';').forEach(e=>{const al=e.split('|'),o={n:al[0],t:i+1};p.all.push(o);if(p.last)al.push(al[0].split(' ').pop());al.forEach(x=>{const k=norm(x);if(!p.map.has(k))p.map.set(k,o)})}))}
 const dist=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,d+(a[i-1]!==b[j-1]));d=t}}return r[b.length]};
 function find(p,s){const k=norm(s);if(!k)return null;if(p.map.has(k))return p.map.get(k);const lim=k.length>8?2:k.length>4?1:0;if(!lim)return null;let best=lim+1,hit=null,tie=false;for(const[a,o]of p.map){if(a.length<4||Math.abs(a.length-k.length)>lim)continue;const d=dist(k,a);if(d<best){best=d;hit=o;tie=false}else if(d===best&&o!==hit)tie=true}return tie?null:hit}
-const store={get(k){try{return JSON.parse(localStorage.getItem('fi2-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('fi2-'+k,JSON.stringify(v))}catch{}}};
+const store={get(k){try{return JSON.parse(localStorage.getItem('fi3-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('fi3-'+k,JSON.stringify(v))}catch{}}};
 const today=()=>{const n=new Date();return Math.round(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5)},byId=id=>PROMPTS.find(p=>p.id===id);
 function shuffle(a,seed){a=[...a];for(let i=a.length-1;i>0;i--){seed=(Math.imul(seed^seed>>>15,2246822519)+i*7919)>>>0;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
 let day=today();
@@ -74,63 +97,98 @@ const EPOCH=Math.round(Date.UTC(2026,11,27)/864e5),number=()=>day-EPOCH+1;
 const cycle=c=>{const ids=PROMPTS.map(p=>p.id),m=ids.length>>1,k=Math.imul(c+11,2654435761)>>>0;return[...shuffle(ids.slice(0,m),k),...shuffle(ids.slice(m),k^40503)]};
 const daily=(d=day)=>{const n=PROMPTS.length,out=[];for(let i=0;i<7;i++){const at=(d-EPOCH)*7+i,c=Math.floor(at/n);out.push(cycle(c)[at-c*n])}return out};
 let g=null,timer=0;
-const goal=()=>g?Math.round(TOP*g.ids.length/7):TOP,sum=(k=1e9)=>g?g.log.slice(0,k).reduce((n,l)=>n+PTS[l.t],0):0,score=()=>Math.min(goal(),sum()),pos=()=>Math.min(TOP,sum()*TOP/goal()),stage=()=>STAGES[Math.floor(pos()/10)],won=()=>sum()>=goal();
+const sum=(k=1e9)=>g?g.log.slice(0,k).reduce((n,l)=>n+LEAP[l.t],0):0,pos=()=>Math.min(SUMMIT,sum()),stage=()=>STAGES[Math.floor(pos()/GAP)],won=()=>sum()>=SUMMIT;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-// Scenery. Each level holds one lit court and the ten-step flight that leaves it.
-const RX=32,RY=20,at=n=>{const f=Math.min(4,Math.floor(n/10)),k=n-f*10;return{x:f%2?440-k*RX:120+k*RX,y:-Math.ceil(n-1e-6)*RY,dir:f%2?-1:1}};
-let h='';for(let i=-30;i<40;i++)h+=`<rect x="${i*56}" width="56" height="2400" fill="url(#fold)"/>`;$('drape').innerHTML=h;
-const glow=(x,y,r)=>`<circle class="lit" cx="${x}" cy="${y}" r="${r}" fill="url(#glow)"/>`;
-const door=(x,y)=>`${glow(x,y-70,210)}<path d="M${x-40} ${y}v-84a40 40 0 0 1 80 0v84z" fill="#c9b0ab"/><path d="M${x-30} ${y}v-82a30 30 0 0 1 60 0v82z" fill="#1d0a10"/><path class="lit" d="M${x-30} ${y}v-82a30 30 0 0 1 60 0v82z" fill="#f2c14e"/><path d="M${x} ${y}v-112" stroke="#5c2a20" stroke-width="3"/>`;
-h='';for(let f=5;f>=0;f--){const y0=-f*200;let c='';
-if(f<5){let p='',tr='';for(let k=0;k<10;k++){const a=f%2?440-k*RX:120+k*RX,b=a+(f%2?-RX:RX),y=y0-(k+1)*RY;p+=`${k?'L':'M'}${a} ${y+RY}L${a} ${y}L${b} ${y}`;tr+=`<rect x="${Math.min(a,b)}" y="${y}" width="${RX}" height="4" fill="#f0dfd8"/>`}
-c+=`<path d="${p}L${f%2?120:440} ${y0-174}L${f%2?440:120} ${y0+26}Z" fill="${f%2?'#6d4a50':'#7d575c'}"/>${tr}`;
-const L=f%2?440:0;c+=f?`<rect x="${L}" y="${y0}" width="120" height="26" fill="#7d575c"/><rect x="${L}" y="${y0}" width="120" height="4" fill="#f0dfd8"/>`:'<rect x="-1500" y="0" width="3600" height="900" fill="#3a1f26"/><rect x="-1500" y="0" width="3600" height="4" fill="#f0dfd8"/>';c+=door(L+60,y0)}
-else{c+='<g transform="translate(0,-1000)">'+glow(300,-90,520)+'<rect x="40" y="0" width="520" height="26" fill="#a98a87"/><rect x="40" y="0" width="520" height="4" fill="#fff"/><path d="M40-190L300-275L560-190Z" fill="#f0dfd8"/><path d="M95-197L300-263L505-197Z" fill="#a98a87"/><circle cx="300" cy="-219" r="13" fill="#f2c14e"/><rect x="40" y="-190" width="520" height="40" fill="#d9c2ba"/><rect x="60" y="-150" width="480" height="150" fill="#2a0810"/><rect class="lit" x="270" y="-118" width="60" height="118" fill="#f2c14e"/><path d="M300-118v118" stroke="#5c2a20" stroke-width="3"/>';
-for(let i=0;i<6;i++){const x=62+i*88;c+=`<rect x="${x}" y="-150" width="34" height="150" fill="url(#col)"/><rect x="${x-5}" y="-150" width="44" height="9" fill="#f0dfd8"/><rect x="${x-5}" y="-9" width="44" height="9" fill="#f0dfd8"/>`}c+='</g>'}
-h+=`<g class="lv" id="lv${f}">${c}</g>`}
-$('stairs').innerHTML=h;
+// Scenery. Each court is its own stage on a cloud, 2,000 ft (900 units) above the last.
+const Y=n=>-n*.45,X=n=>280+120*Math.cos(Math.PI*n/GAP);
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const cloud=(x,y,w,hi,lo)=>{let a='',b='';const n=Math.round(w/52);for(let i=0;i<=n;i++){const t=i/n,q=x-w/2+w*t,R=20+Math.sin(t*Math.PI)*30+rnd()*12;a+=`<circle cx="${q}" cy="${y+R*.72}" r="${R}"/>`;b+=`<circle cx="${q+5}" cy="${y+R*.72+13}" r="${R}"/>`}return`<g fill="${hi}">${a}</g><g fill="${lo}">${b}</g><rect x="${x-w/2+8}" y="${y-3}" width="${w-16}" height="12" rx="6" fill="${hi}"/>`};
+const SKY=[['#2a1622','#4a2433'],['#221a38','#43305a'],['#16203f','#2f4470'],['#101f3a','#235168'],['#1a1740','#50397a'],['#2d0f26','#8a2f45']];
+$('skies').innerHTML=SKY.map((c,i)=>`<linearGradient id="sk${i}" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient><rect class="sky" id="sky${i}" x="-2000" width="4600" height="2400" fill="url(#sk${i})"/>`).join('');
+let h='';for(let i=0;i<260;i++){const y=-2300+Math.pow(rnd(),.7)*2500;h+=`<circle cx="${-900+rnd()*2360}" cy="${y}" r="${.8+rnd()*1.5}" fill="#fff" opacity="${Math.max(.08,Math.min(.8,-y/1900))}"/>`}
+for(let i=0;i<20;i++)h+=`<g opacity=".32">${cloud(-800+rnd()*2160,620-i*140,150+rnd()*170,'#8f86ad','#5f5881')}</g>`;$('far').innerHTML=h;
+const win=(x,y,w,q)=>`<rect x="${x}" y="${y}" width="${w}" height="${q}" fill="#1b1020"/><rect class="lit" x="${x}" y="${y}" width="${w}" height="${q}" fill="#f2c14e"/>`;
+const arch=(x,y,w,q)=>{const p=`M${x} ${y}v-${q-w/2}a${w/2} ${w/2} 0 0 1 ${w} 0v${q-w/2}z`;return`<path d="${p}" fill="#1b1020"/><path class="lit" d="${p}" fill="#f2c14e"/>`};
+const box=(x,y,w,q,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${q}" fill="${c}"/>`,rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const cols=(n,x,gap,w,q)=>rep(n,i=>box(x+i*gap,-q,w,q,'url(#col)')+box(x+i*gap-3,-q,w+6,6,'#f0dfd8')+box(x+i*gap-3,-6,w+6,6,'#f0dfd8'));
+// Every building is drawn around x=0 with its floor at y=0.
+const BUILD=[
+()=>box(-80,-104,160,104,'#8a5a4c')+box(-88,-116,176,14,'#c9a08c')+win(-66,-66,56,42)+arch(18,0,38,70)+rep(8,i=>`<path d="M${-88+i*22} -86h22v14a11 9 0 0 1-22 0z" fill="${i%2?'#f0dfd8':'#b3324a'}"/>`)+box(-3,-140,6,24,'#c9a08c')+'<path d="M-16-140h32v-4h-32z" fill="#f2c14e"/>',
+()=>box(-100,-110,200,110,'#a4523f')+box(-108,-120,216,12,'#ecd6c8')+box(-26,-196,52,78,'#a4523f')+box(-32,-202,64,8,'#ecd6c8')+'<path d="M-32-202L0-240L32-202Z" fill="#5d6d80"/><circle cx="0" cy="-168" r="17" fill="#ecd6c8"/><path d="M0-168v-11M0-168h8" stroke="#2b1a20" stroke-width="3"/>'+rep(4,i=>win([-88,-56,34,66][i],-92,22,34)+win([-88,-56,34,66][i],-46,22,34))+arch(-19,0,38,66),
+()=>'<path d="M-62-150a62 62 0 0 1 124 0z" fill="#5f9088"/><path d="M-6-212h12v-22h-12z" fill="#f2c14e"/>'+box(-70,-152,140,16,'#e9ddd8')+box(-114,-136,228,14,'#d2c0bd')+box(-104,-122,208,122,'#57404e')+arch(-17,0,34,82)+win(-74,-86,20,56)+win(54,-86,20,56)+cols(6,-104,38.8,14,122),
+()=>rep(3,i=>box(-122+i*14,-60-i*50,244-i*28,56,['#8d95ab','#a3abc0','#bac1d3'][i])+box(-127+i*14,-64-i*50,254-i*28,6,'#e6e8f0')+rep(11-i*2,j=>i||j!==5?arch(-113+i*20+j*(i===2?22.5:20.8),-10-i*50,13,34):''))+arch(-14,0,28,52)+'<path d="M0-164v-46" stroke="#e6e8f0" stroke-width="4"/><path d="M2-210h36l-9 11 9 11h-36z" fill="#b3324a"/>',
+()=>box(-52,-190,104,190,'#7a6a92')+box(-60,-198,120,10,'#d9d0e6')+'<path d="M-60-198L0-250L60-198Z" fill="#4d3f68"/>'+rep(3,i=>win(-38,-176+i*36,22,24)+win(16,-176+i*36,22,24))+arch(-17,0,34,62)+'<g transform="translate(74,-64) rotate(7)"><rect x="-18" y="-58" width="66" height="92" fill="#f4ead8"/><rect x="-24" y="-66" width="78" height="13" rx="6" fill="#d8c5a4"/><rect x="-24" y="28" width="78" height="13" rx="6" fill="#d8c5a4"/><path d="M-8-38h46M-8-26h46M-8-14h46M-8-2h28" stroke="#8a7468" stroke-width="3"/><circle cx="36" cy="14" r="9" fill="#b3324a"/></g>',
+()=>'<path d="M-250-190L0-275L250-190Z" fill="#f0dfd8"/><path d="M-197-197L0-263L197-197Z" fill="#a98a87"/><circle cy="-219" r="13" fill="#f2c14e"/>'+box(-250,-190,500,40,'#d9c2ba')+box(-232,-150,464,150,'#2a0810')+win(-30,-118,60,118)+'<path d="M0-118v118" stroke="#5c2a20" stroke-width="3"/>'+cols(6,-232,86,34,150)+box(-250,-6,500,12,'#f0dfd8')];
+const TINT=[['#8d7486','#5d4458'],['#8c7fa8','#5a4e7a'],['#8494bf','#4d5c8c'],['#84a4b8','#4a6d85'],['#a08fc6','#665692'],['#e0a3a8','#a35f72']];
+$('stages').innerHTML=BUILD.map((b,k)=>{const x=k===5?280:k%2?400:160;return`<g class="lv" id="lv${k}" transform="translate(0,${Y(k*GAP)})"><circle class="lit" cx="${x}" cy="-90" r="${k===5?480:270}" fill="url(#glow)"/>${k===5?cloud(280,14,760,'#bb7f8f','#80495f'):''}<g transform="translate(${x},0)">${b()}</g>${cloud(280,0,k===5?660:500,...TINT[k])}</g>`}).join('');
 
 let shown=0,raf=0,level=-1,anc=.5;
-function cam(pan){const s=$('scene'),r=s.clientWidth/(s.clientHeight||1),H=Math.max(640,560/r),W=H*r;s.setAttribute('viewBox',`${280-W/2} 0 ${W} ${H}`);$('cam').classList.toggle('pan',!!pan);
-// Keep the climber just above the text panel, whatever its height.
-const aim=Math.max(.34,Math.min(.54,(document.querySelector('main').offsetTop+30)/(s.clientHeight||1)));anc=pan===undefined?anc+(aim-anc)*.08:aim;
-const top=!g||shown>=TOP;$('cam').style.transform=`translate(0,${top?1000+Math.max(H*anc,365):H*anc-at(shown).y}px)`}
-function place(){const top=!g||shown>=TOP,p=at(shown),n=g?Math.floor(shown/10+1e-6):5;$('hero').style.display=g?'':'none';$('hero').style.transform=`translate(${top?250:p.x}px,${p.y}px)`;$('face').setAttribute('transform',`scale(${top?1:p.dir},1)`);
-if(n!==level){level=n;for(let f=0;f<6;f++)$('lv'+f).setAttribute('class','lv'+(f===n||f<n?' on':f===n+1?' next':''));$('wall').style.fill=WALLS[n];const t=$('stage');t.textContent=g?STAGES[n]:'First Impression';t.classList.remove('new');void t.offsetWidth;t.classList.add('new')}}
-const ro=new ResizeObserver(()=>{if(!$('scene').classList.contains('walk'))cam(true)});ro.observe($('scene'));ro.observe($('play'));
+function cam(pan){const s=$('scene'),r=s.clientWidth/(s.clientHeight||1),H=Math.max(640,560/r),W=H*r;s.setAttribute('viewBox',`${280-W/2} 0 ${W} ${H}`);
+// Keep the lawyer just above the text panel, whatever its height.
+const aim=Math.max(.3,Math.min(.56,(document.querySelector('main').offsetTop+26)/(s.clientHeight||1)));anc=pan===undefined?anc+(aim-anc)*.08:aim;
+const y=g?H*anc-Y(shown):4500+Math.max(H*anc,355);for(const[id,k]of[['cam',1],['far',.42]]){$(id).classList.toggle('pan',!!pan);$(id).style.transform=`translate(0,${y*k}px)`}}
+function place(hop=0){const n=g?Math.min(5,Math.floor(shown/GAP+1e-6)):5;$('hero').style.display=g?'':'none';$('hero').style.transform=`translate(${X(shown)}px,${Y(shown)-hop}px)`;
+$('meta').textContent=!g?'The rarer your answer, the higher you leap':shown>=SUMMIT?'10,000 ft. You made it.':`${ft(shown)} up, ${ft(SUMMIT-shown)} to go`;
+if(n!==level){level=n;for(let k=0;k<6;k++){$('lv'+k).setAttribute('class','lv'+(k<=n?' on':''));$('sky'+k).style.opacity=k<=n?1:0}const t=$('stage');t.textContent=g?STAGES[n]:'First Impression';t.classList.remove('new');void t.offsetWidth;t.classList.add('new')}}
+const ro=new ResizeObserver(()=>{if(!$('scene').classList.contains('fly'))cam(true)});ro.observe($('scene'));ro.observe($('play'));
 const vv=window.visualViewport;vv?.addEventListener('resize',()=>{$('app').style.setProperty('--vh',vv.height+'px');scrollTo(0,0)});
-function meta(){const left=goal()-score();$('meta').textContent=g?(left?`${left} step${left>1?'s':''} to the Supreme Court`:'You made it'):'The rarer your answer, the higher you climb'}
-function walk(gain){cancelAnimationFrame(raf);const from=shown,to=pos(),t0=performance.now(),ms=calm?0:Math.min(2600,Math.abs(to-from)*190);$('plus').textContent=gain?'+'+gain:'';meta();
+function leap(gain){cancelAnimationFrame(raf);const c=$('scene').classList,from=shown,to=pos(),d=Math.abs(to-from),t0=performance.now(),ms=calm||!d?0:650+Math.sqrt(d)*32,up=to>from;$('plus').textContent=gain?'+'+ft(gain):'';c.remove('land');
 if(!ms){shown=to;place();cam(true);return}
-$('scene').classList.add('walk');
-const go=t=>{const k=Math.max(0,Math.min(1,(t-t0)/ms));shown=from+(to-from)*k;place();cam(shown>=TOP||undefined);if(k<1)raf=requestAnimationFrame(go);else $('scene').classList.remove('walk')};raf=requestAnimationFrame(go)}
+$('face').setAttribute('transform',`scale(${X(to)<X(from)-1?-1:1},1)`);c.add('fly');
+const go=t=>{const k=Math.max(0,Math.min(1,(t-t0)/ms)),e=1-Math.pow(1-k,3);shown=k<1?from+(to-from)*e:to;place(up?Math.sin(Math.PI*k)*46:0);cam(undefined);if(k<1)raf=requestAnimationFrame(go);else{c.remove('fly');c.add('land');cam(true)}};raf=requestAnimationFrame(go)}
 
-function home(){clearInterval(timer);cancelAnimationFrame(raf);const done=store.get('day');if(done?.day===day){g=done.g;shown=pos();level=-1;place();cam(false);return end()}
-g=null;shown=0;level=-1;place();cam(false);meta();
-$('play').innerHTML=`<h2>Take your case to the Supreme Court</h2><p>Seven new prompts every day. Thirty seconds each. Go for the answer nobody else thinks of.</p><div class="row"><button id="go">Start climbing</button></div>${note()}`;
+// Typewriter. Sounds are made in the browser, so there are no audio files.
+let ac=null,loud=store.get('sound')!==false;
+function noise(at,len,freq,q,vol){const n=ac.createBufferSource(),b=ac.createBuffer(1,Math.ceil(ac.sampleRate*len),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4);n.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=q;const v=ac.createGain();v.gain.value=vol;n.connect(f).connect(v).connect(ac.destination);n.start(at)}
+function tone(at,len,freq,vol,type='sine'){const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=freq;v.gain.setValueAtTime(vol,at);v.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(v).connect(ac.destination);o.start(at);o.stop(at+len)}
+function sound(kind){if(!loud)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+.002,j=.88+Math.random()*.24;
+if(kind==='key'){noise(t,.035,3200*j,1.1,.75);noise(t+.012,.06,1150*j,1.6,.6);tone(t+.01,.05,170*j,.22,'triangle')}
+else if(kind==='space'){noise(t,.07,620*j,1.2,.75);tone(t,.07,115*j,.25,'triangle')}
+else if(kind==='back'){noise(t,.04,1900*j,2,.4)}
+else if(kind==='bell'){tone(t,.9,2350,.13);tone(t,.6,4720,.05)}
+else{for(let i=0;i<9;i++)noise(t+i*.03,.025,2300+i*90,3,.35);noise(t+.29,.09,700,1,.9);tone(t+.29,.09,95,.3,'triangle')}}catch{}}
+const showMute=()=>{$('mute').innerHTML=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" stroke-linejoin="round"/>${loud?'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12"/>':'<path d="M17 9.500l5 5M22 9.500l-5 5"/>'}</svg>`;$('mute').ariaLabel=$('mute').title=loud?'Turn typewriter sound off':'Turn typewriter sound on'};showMute();
+$('mute').onclick=()=>{loud=!loud;store.set('sound',loud);showMute();sound('key');$('answer')?.focus({preventScroll:true})};
+const ROWS=['1234567890','qwertyuiop','asdfghjkl','zxcvbnm'],WRAP=22,CH=11.4;
+const MACHINE=`<div id="top"><div id="arm"></div><div id="carriage"><div id="sheet"><pre id="ink"></pre></div><div id="roller"></div></div><div id="guide"></div></div><div id="machine" aria-hidden="true">${ROWS.map((r,i)=>`<div class="keys">${[...r].map(c=>`<button type="button" tabindex="-1" data-k="${c}">${c.toUpperCase()}</button>`).join('')}${i===3?'<button type="button" tabindex="-1" class="w" data-k="back">Back</button>':''}</div>`).join('')}<div class="keys"><button type="button" tabindex="-1" class="sp" data-k=" "></button><button type="button" tabindex="-1" class="w" data-k="enter">Return</button></div></div>`;
+function machine(inp){let old='';const ink=$('ink'),car=$('carriage'),touch=matchMedia('(pointer:coarse)').matches;if(touch)inp.setAttribute('inputmode','none');
+const cw=()=>{const p=document.createElement('span');p.textContent='0'.repeat(20);ink.append(p);const w=p.getBoundingClientRect().width/20;p.remove();return w||CH};
+const press=k=>{const b=$('machine').querySelector(`[data-k="${CSS.escape(k)}"]`);if(!b)return;b.classList.add('dn');setTimeout(()=>b.classList.remove('dn'),95)};
+const draw=ret=>{const v=inp.value,L=[];for(let i=0;i<v.length||!i;i+=WRAP)L.push(v.slice(i,i+WRAP));const w=cw();ink.textContent=L.join('\n');car.classList.toggle('ret',!!ret);car.style.transform=`translateX(${-L[L.length-1].length*w}px)`};
+const strike=k=>{if(calm)return;const col=Math.max(0,...ROWS.map(r=>r.indexOf(k))),a=(col-4.5)*15||6;$('arm').animate([{transform:`rotate(${a}deg)`,opacity:1},{transform:'rotate(0deg)',opacity:1,offset:.4},{transform:`rotate(${a}deg)`,opacity:0}],{duration:125,easing:'ease-out'});$('top').animate([{transform:'none'},{transform:'translateY(2px)'},{transform:'none'}],{duration:90})};
+const change=()=>{const v=inp.value,n=v.length;if(n>old.length){const c=v[n-1].toLowerCase();press(c);sound(c===' '?'space':'key');if(c!==' ')strike(c);const at=n%WRAP;if(at===WRAP-4)sound('bell');if(n>1&&at===1)sound('return');draw(at===1&&n>1)}else if(n<old.length){press('back');sound('back');draw()}old=v};
+inp.maxLength=66;inp.oninput=change;draw();
+inp.addEventListener('keydown',e=>{if(e.key==='Enter')press('enter')});
+$('machine').onpointerdown=e=>{const b=e.target.closest('[data-k]');if(!b)return;e.preventDefault();const k=b.dataset.k;if(k==='enter'){press(k);$('f').requestSubmit();return}inp.value=k==='back'?inp.value.slice(0,-1):(inp.value+k).slice(0,66);change()};
+$('machine').onclick=e=>e.preventDefault();
+return{clear(){inp.value='';old='';draw(true)}}}
+
+function home(){clearInterval(timer);cancelAnimationFrame(raf);$('scene').classList.remove('fly','land');const done=store.get('day');if(done?.day===day){g=done.g;shown=pos();level=-1;place();cam(false);return end()}
+g=null;shown=0;level=-1;place();cam(false);
+$('play').innerHTML=`<h2>Take your case to the Supreme Court</h2><p>Seven new prompts every day. Thirty seconds each. Go for the answer nobody else thinks of.</p><div class="row"><button id="go">Start</button></div>${note()}`;
 $('go').onclick=()=>start(daily())}
 const note=()=>'<small>Prototype: rarity is estimated by hand. Not affiliated with Krillion. Trivia, not legal advice.</small>';
 const wait=()=>{const n=new Date(),m=Math.ceil((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/6e4);return m>59?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`};
 // A page left open past midnight moves on to the new set, unless a climb is under way.
 setInterval(()=>{if(g&&g.on!=='end')return;if(today()!==day){day=today();home()}else if($('wait'))$('wait').textContent=wait()},15e3);
-function start(ids){cancelAnimationFrame(raf);g={ids,i:0,log:[],obj:1,struck:null,left:LEN,on:'ask'};shown=0;level=-1;$('plus').textContent='';place();cam(true);ask()}
-function ask(){const p=byId(g.ids[g.i]);g.on='ask';meta();
-$('play').innerHTML=`<h2>${esc(p.q)}</h2><form id="f"><input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Your answer" placeholder="${g.struck?'Something rarer':'Type and press Enter'}"><div id="clock"><i></i></div></form><p id="msg">${g.struck?'Struck: '+esc(g.struck)+'. This one is final.':`Prompt ${g.i+1} of ${g.ids.length}`}</p>`;
-const inp=$('answer');inp.focus({preventScroll:true});let endAt=Date.now()+g.left*1000;clearInterval(timer);
+function start(ids){cancelAnimationFrame(raf);g={ids,i:0,log:[],obj:1,struck:null,left:LEN,on:'ask'};shown=0;level=-1;$('plus').textContent='';$('face').setAttribute('transform','');place();cam(true);ask()}
+function ask(){const p=byId(g.ids[g.i]);g.on='ask';
+$('play').innerHTML=`<h2>${esc(p.q)}</h2><form id="f"><input id="answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Your answer">${MACHINE}</form><div id="clock"><i></i></div><p id="msg">${g.struck?'Struck: '+esc(g.struck)+'. This one is final.':`Prompt ${g.i+1} of ${g.ids.length}. Type your answer, then press Return.`}</p>`;
+const inp=$('answer'),tw=machine(inp);inp.focus({preventScroll:true});let endAt=Date.now()+g.left*1000;clearInterval(timer);
 const bar=$('clock').firstElementChild;timer=setInterval(()=>{g.left=Math.max(0,(endAt-Date.now())/1000);bar.style.transform=`scaleX(${g.left/LEN})`;if(!g.left)rule(null)},100);
-$('f').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;const o=find(p,v);if(o&&o.n!==g.struck)return rule(o);if(o)$('msg').textContent='That one was struck. Try another.';else{endAt-=3000;$('msg').textContent=`"${v}" is not in our record. Three seconds lost.`}inp.select()}}
-function rule(o){clearInterval(timer);g.log.push({id:g.ids[g.i],n:o?.n||'No answer',t:o?.t||0});g.on='ruled';walk(PTS[o?.t||0]);ruled()}
+$('f').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;sound('return');const o=find(p,v);if(o&&o.n!==g.struck)return rule(o);if(o)$('msg').textContent='That one was struck. Try another.';else{endAt-=3000;$('msg').textContent=`"${v}" is not in our record. Three seconds lost.`}tw.clear()}}
+function rule(o){clearInterval(timer);g.log.push({id:g.ids[g.i],n:o?.n||'No answer',t:o?.t||0});g.on='ruled';leap(LEAP[o?.t||0]);ruled()}
 function rarer(p,l){const top=p.all.filter(o=>o.t>Math.max(l.t,2)&&o.n!==l.n);return shuffle(top.length?top:p.all.filter(o=>o.t===5&&o.n!==l.n),day*31+l.n.length+g.i).slice(0,3).map(o=>o.n).join(', ')}
-function ruled(){const l=g.log[g.i],p=byId(l.id),lastQ=won()||g.i===g.ids.length-1,can=g.obj&&!won()&&l.t>0&&l.t<5;meta();
-$('play').innerHTML=`<p class="rank">${TIERS[l.t]}${l.t?`, up ${PTS[l.t]}`:''}</p><h2>${esc(l.n)}</h2><p>${can?'Object once per game to strike this and try for a rarer answer.':`${l.t===5?'Also rare':'Rarer'}: ${esc(rarer(p,l))}`}</p><div class="row"><button id="next">${won()?'Enter the Court':lastQ?'See your result':'Next'}</button>${can?'<button class="alt" id="obj">Object</button>':''}</div>`;
+function ruled(){const l=g.log[g.i],p=byId(l.id),lastQ=won()||g.i===g.ids.length-1,can=g.obj&&!won()&&l.t>0&&l.t<5;
+$('play').innerHTML=`<p class="rank">${TIERS[l.t]}${l.t?`: ${ft(LEAP[l.t])} leap`:''}</p><h2>${esc(l.n)}</h2><p>${can?'Object once per game to strike this and try for a rarer answer.':`${l.t===5?'Also rare':'Rarer'}: ${esc(rarer(p,l))}`}</p><div class="row"><button id="next">${won()?'Enter the Court':lastQ?'See your result':'Next'}</button>${can?'<button class="alt" id="obj">Object</button>':''}</div>`;
 $('next').onclick=()=>{g.i++;g.struck=null;g.left=LEN;lastQ?finish():ask()};$('next').focus({preventScroll:true});
-if(can)$('obj').onclick=()=>{g.obj=0;g.struck=l.n;g.log.pop();g.left=15;walk();ask()}}
+if(can)$('obj').onclick=()=>{g.obj=0;g.struck=l.n;g.log.pop();g.left=15;leap();ask()}}
 function finish(){g.on='end';{const s=store.get('streak');store.set('streak',{d:day,n:s&&day-s.d===1?s.n+1:s?.d===day?s.n:1});store.set('day',{day,g})}end()}
-function end(){g.on='end';meta();const n=score(),w=won(),max=goal(),k=g.log.findIndex((_,i)=>sum(i+1)>=max)+1,sk=store.get('streak')?.n;
-$('play').innerHTML=`<h2>${w?`You reached the Supreme Court in ${k} answers`:`Your case stopped ${max-n} step${max-n>1?'s':''} short`}</h2><p>${sk>1?sk+'-day streak. ':''}New prompts in <span id="wait">${wait()}</span>.</p><div class="row"><button id="copy">Share result</button></div><p id="msg"></p><details><summary>Your answers</summary><ul>${g.log.map(l=>`<li><span>${esc(l.n)}</span><b>+${PTS[l.t]}</b></li>`).join('')}</ul></details>${note()}`;
-$('copy').onclick=async()=>{const t=`First Impression, no. ${number()}\n${w?`Reached the Supreme Court in ${k}/${g.ids.length}`:`${stage()}, ${n}/${max} steps up`}\n${g.log.map(l=>['⬛','⬜','🟫','🟧','🟥','🟨'][l.t]).join('')}`;try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Paste it in a group chat.'}catch{$('msg').textContent=t}};}
+function end(){g.on='end';const n=pos(),w=won(),k=g.log.findIndex((_,i)=>sum(i+1)>=SUMMIT)+1,sk=store.get('streak')?.n;
+$('play').innerHTML=`<h2>${w?`You reached the Supreme Court in ${k} answers`:`Your case stopped ${ft(SUMMIT-n)} short`}</h2><p>${sk>1?sk+'-day streak. ':''}New prompts in <span id="wait">${wait()}</span>.</p><div class="row"><button id="copy">Share result</button></div><p id="msg"></p><details><summary>Your answers</summary><ul>${g.log.map(l=>`<li><span>${esc(l.n)}</span><b>+${ft(LEAP[l.t])}</b></li>`).join('')}</ul></details>${note()}`;
+$('copy').onclick=async()=>{const t=`First Impression, no. ${number()}\n${w?`Reached the Supreme Court in ${k}/${g.ids.length}`:`${stage()}, ${ft(n)} up`}\n${g.log.map(l=>['⬛','⬜','🟫','🟧','🟥','🟨'][l.t]).join('')}`;try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Paste it in a group chat.'}catch{$('msg').textContent=t}};}
 const boot=s=>{if(s?.g&&s.day===day&&s.g.ids.every(byId)){g=s.g;shown=pos();place();cam(false);({ask,ruled,end})[g.on]?.()}else home()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({g,day}));hot?.ready?hot.ready(boot):boot(hot?.data);
-window.FI={find,byId,PTS,daily,EPOCH,get g(){return g}};
+window.FI={find,byId,LEAP,daily,EPOCH,get g(){return g}};
 }</script></body></html>

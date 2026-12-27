@@ -2,15 +2,15 @@
 
 A daily law trivia game about rare answers. Your case starts in small claims and you have seven answers to get it to the Supreme Court. The rarer each correct answer is, the further it climbs.
 
-| Rarity | Steps |
+| Rarity | Leap |
 | --- | --- |
-| One of a kind | 12 |
-| Rare | 9 |
-| Uncommon | 6 |
-| Familiar | 3 |
-| Obvious | 1 |
+| One of a kind | 4,000 ft |
+| Rare | 2,200 ft |
+| Uncommon | 1,200 ft |
+| Familiar | 500 ft |
+| Obvious | 100 ft |
 
-The summit is 50 steps up, past the trial court, the court of appeals, en banc review and the cert petition. There is one set of seven prompts a day, the same for everyone, and it changes at midnight local time.
+Each court sits on its own cloud, 2,000 ft above the last: small claims, trial court, court of appeals, en banc review, cert petition, then the Supreme Court at 10,000 ft. Answers are typed on an on-screen typewriter, with sounds made in the browser. There is one set of seven prompts a day, the same for everyone, and it changes at midnight local time.
 
 ## Run it
 
