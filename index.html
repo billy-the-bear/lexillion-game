@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Lexillion</title>
-<meta name="claude:search" content="A playable daily law trivia game with a dark retro terminal look. Players type rare answers to seven legal prompts on an animated typewriter, and rarer answers launch a customizable lawyer further up through cloud courts, from small claims to the Supreme Court. A rare-answer game in the family of Krillion, with a progress bar, a back button, a results page with a score curve and climb log, best answers, and results to share on X or as an Instagram story.">
+<meta name="claude:search" content="A playable daily law trivia game with a retro terminal look in a wood and brass courtroom. Players type rare answers to seven legal prompts on an animated typewriter, and rarer answers launch a customizable lawyer further up through cloud courts, from small claims to the Supreme Court. A rare-answer game in the family of Krillion, with a progress bar, a back button, a results page with a score curve and climb log, best answers, and results to share on X or as an Instagram story.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#e8edf6;--dim:#93a0b8;--line:#2b3548;--gold:#ffd24a;--hot:#d1363f;--cool:#5fd4e6;--bg:#0b0f1c;--b:432px}
+:root{color-scheme:dark;--ink:#f8eed9;--dim:#d3b98f;--line:#6b452b;--gold:#e2b04a;--hot:#d1363f;--cool:#f0c766;--bg:#2f1a0f;--fr:16px;--plate:linear-gradient(#efcb78,#b07d33);--wood:repeating-linear-gradient(90deg,#653b22 0 58px,#744729 58px 62px,#5e361e 62px 131px,#6e4326 131px 134px);--b:432px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -90,6 +90,32 @@ fieldset{border:0;padding:0;margin:20px 0 0}legend{padding:0;margin-bottom:8px;c
 @media(max-height:690px) and (pointer:fine){:root{--b:250px}.keys{display:none}#machine{padding:14px 0 0}}
 @media(max-height:700px) and (pointer:coarse){.keys button{height:30px}.keys{margin-top:11px}:root{--b:400px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* courtroom: wood panels and brass */
+#app{padding:var(--fr)}
+#app::before{content:'';position:absolute;inset:0;z-index:5;pointer-events:none;border:var(--fr) solid #4a2a17;border-image:repeating-linear-gradient(90deg,#4a2a17 0 9px,#5b351e 9px 13px,#42240f 13px 20px) 16;outline:2px solid #a9782f;outline-offset:calc(-2px - var(--fr))}
+#tags{background:#5a320f24}#tags span,.stop span{background:#2f1a0fd9;color:#f0dfbd}
+.logo{color:#f3cc72;text-shadow:.03em .03em 0 #6b3f12}
+[data-on=home] #play{text-shadow:0 1px 5px #1a0e08}[data-on=home] #main{background:none}
+.seal{width:98px;height:98px;margin:0 auto 12px;display:grid;place-items:center;border-radius:50%;background:#2f1a0f;border:3px solid #e2b04a;box-shadow:0 0 0 5px #2f1a0f,0 0 0 7px #a9782f}
+#play .sub{display:inline-block;background:var(--plate);color:#2a1606!important;padding:3px 8px 3px 16px;margin:8px 0 0!important;letter-spacing:.2em;font-size:22px;border:1px solid #5b3a22;text-shadow:none}
+#app[data-on=home] #play p:not(.sub){color:#f3e4c6}
+[data-on=home] small{position:absolute!important;inset:auto 0 0!important;background:#3a2113f2!important;color:#e6cfa2!important}
+button,.btn{background:var(--plate);border-color:#7a5320;color:#241204}button:hover,.btn:hover{background:linear-gradient(#f8dc98,#c48f3f)}
+button.alt,.btn.alt{background:#3d2212;border-color:#a9782f}button.alt:hover,.btn.alt:hover{background:#52301b;border-color:#f0c766}
+#app header{background:var(--wood);border-bottom:2px solid #a9782f}#app[data-on=home] header{background:none;border:0}
+header h1{display:inline-block;background:var(--plate);color:#241204;padding:3px 16px;border:1px solid #2a1606}[data-on=end] header h1{visibility:visible!important}
+#app[data-on=ask] #main,#app[data-on=ruled] #main{background:var(--wood);border-top:6px solid #7a4b2a}
+#app[data-on=ask] #main,#app[data-on=ruled] #main{box-shadow:0 -2px 0 #a9782f}
+#app[data-on=end] #main{background:#4a2a17f0}
+#play .ruling p{color:#cdb288}.ruling .on{background:linear-gradient(90deg,#e2b04a4d,#0000)}.chart text{fill:#cdb288}h3::after{border-top:2px solid #a9782f}#play h3{color:#f3cc72}#pic{border-color:#a9782f}
+#machine{background:linear-gradient(#2c3a45,#171f26);border-color:#a9782f}.keys button{border-color:#a9782f;box-shadow:0 4px 0 #0c1114}#machine::before{background:repeating-linear-gradient(90deg,#0c1114 0 3px,#a9782f 3px 5px)}
+#sheet{border:1px solid #b9a27a;border-bottom:0}#clock{background:#2a1606}
+#bar .rail{background:#7a5a3a}.stop{background:#2f1a0f;border-color:#c9a262}#me{background:#6b4a2c}
+.dress #dress{inset:var(--fr);background:#3a2113}#look{background:radial-gradient(#7a5230,#3d2212 75%)}#look{height:calc(var(--vh,100vh) - 2*var(--fr))}.pick button{background:#3d2212;border-color:#a9782f}
+@media(min-width:900px){#app[data-on=ask] #main,#app[data-on=ruled] #main{background:var(--wood)}}
+@media(max-width:600px){:root{--fr:6px;--b:440px}.seal{width:76px;height:76px}.seal svg{width:46px}h1.logo{font-size:clamp(60px,18.500vw,84px)}#look{height:230px!important}header h1{font-size:23px}}
+@media(max-height:980px) and (min-width:601px),(max-height:760px){.seal{display:none}}
 </style></head><body><div id="app" data-on="home">
 <canvas id="scene" role="img" aria-label="Courts that sit on clouds, with the Supreme Court highest of all"></canvas><div id="tags" aria-hidden="true"></div>
 <header><button id="back" class="back"></button><div><h1 id="stage"></h1><p id="meta"></p></div><div id="tools"><button id="mute"></button></div></header>

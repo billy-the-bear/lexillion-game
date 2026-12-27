@@ -11,7 +11,7 @@ A daily law trivia game about rare answers. Your case starts in small claims and
 | Familiar | 500 ft |
 | Obvious | 100 ft |
 
-Each court sits on its own cloud, 2,000 ft above the last: small claims, trial court, court of appeals, en banc review, cert petition, then the Supreme Court at 10,000 ft. Answers are typed on an on-screen typewriter, with sounds made in the browser. Guesses a letter or two off an accepted answer are autocorrected. There is one set of seven prompts a day, the same for everyone, and it changes at midnight local time.
+Each court sits on its own cloud, 2,000 ft above the last: small claims, trial court, court of appeals, en banc review, cert petition, then the Supreme Court at 10,000 ft. Answers are typed on an on-screen typewriter, with sounds made in the browser. Autocorrect accepts typos, words in another order or ending, partial answers and words spelled by sound. There is one set of seven prompts a day, the same for everyone, and it changes at midnight local time.
 
 ## Run it
 
