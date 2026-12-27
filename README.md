@@ -26,13 +26,13 @@ python3 -m http.server
 - `index.html`: the page and its styles
 - `prompts.js`: the prompts and accepted answers, grouped from most obvious to rarest
 - `art.js`: the courts, landmarks, scenery and lawyer, as small vector drawings
-- `scene.js`: turns the drawings into pixel art and draws the top screen
-- `game.js`: the rules, typewriter, customization page and sharing
+- `scene.js`: draws the scenery and the climb behind the page
+- `game.js`: the rules, typewriter, customization page, results page and sharing
 
 Set `SITE` at the top of `game.js` to the live address to add it to shared results.
 
 ## Status
 
-This is a prototype. Rarity is estimated by hand, not measured from players. There are 49 prompts, so a full cycle lasts seven days before prompts start coming back in new combinations. The answer lists need a review, and payments and ads are not connected.
+This is a prototype. Rarity is estimated by hand, not measured from players. The player curve on the results page comes from simulated games, because there are no player records yet. There are 49 prompts, so a full cycle lasts seven days before prompts start coming back in new combinations. The answer lists need a review, and payments and ads are not connected.
 
 An independent game, not affiliated with Krillion. Trivia, not legal advice.

@@ -18,19 +18,21 @@ const daily=(d=day)=>{const n=PROMPTS.length,out=[];for(let i=0;i<7;i++){const a
 let g=null,timer=0,level=-1,job=0;
 const sum=(k=1e9)=>g?g.log.slice(0,k).reduce((n,l)=>n+LEAP[l.t],0):0,pos=()=>Math.min(SUMMIT,sum()),stage=()=>STAGES[Math.floor(pos()/GAP)],won=()=>sum()>=SUMMIT;
 
-// Top screen: court name, distance, progress bar.
-function hud(){const n=g?Math.min(5,Math.floor(view.shown/GAP+1e-6)):5;view.mode=g?'play':'home';
-$('meta').textContent=!g?'Rarer answers leap higher':view.shown>=SUMMIT?'You made it to the top':`Supreme Court: ${ft(SUMMIT-view.shown)} to go`;$('meta').className=g?'goalline':'';
-if(n!==level||!g){level=n;$('stage').textContent=g?STAGES[n]:NAME}
-const b=$('bar');b.hidden=!g;const h=b.clientHeight,at=n=>17+(h-34)*n/SUMMIT;if(!g)return;b.querySelector('.fill').style.height=at(view.shown)-17+'px';$('me').style.bottom=at(view.shown)+'px';b.querySelectorAll('.stop').forEach((e,k)=>{e.style.bottom=at(k*GAP)+'px';e.classList.toggle('on',view.shown>=k*GAP);e.classList.toggle('now',k===level)})}
-$('bar').innerHTML='<div class="rail"></div><div class="fill"></div>'+STAGES.map((t,k)=>`<div class="stop${k===5?' goal':''}">${k===5?`<svg width="18" height="18" viewBox="0 0 24 24" fill="#1a0d10" shape-rendering="crispEdges">${TEMPLE}</svg>`:''}<span>${t}</span></div>`).join('')+'<div id="me"></div>';
+// Header, progress bar, and where the scene sits behind the page.
+const screen=on=>{const a=$('app');if(a.dataset.on!==on){a.dataset.on=on;size()}hud()};
+function hud(){const n=g?Math.min(5,Math.floor(view.shown/GAP+1e-6)):5,on=$('app').dataset.on,play=on==='ask'||on==='ruled',v=$('view');view.mode=g?'play':'home';
+if(play){view.top=v.offsetTop;view.bottom=v.offsetTop+v.clientHeight;view.want=(view.top+v.clientHeight*.84)/$('app').clientHeight}else{view.top=view.bottom=0;view.want=g?.86:.94}
+$('meta').textContent=!play?'':view.shown>=SUMMIT?'You made it to the top':`Supreme Court: ${ft(SUMMIT-view.shown)} to go`;
+if(n!==level||!g){level=n;$('stage').textContent=g?STAGES[n]:''}
+if(!play)return;const b=$('bar'),h=b.clientHeight,at=n=>17+(h-34)*n/SUMMIT;b.querySelector('.fill').style.height=at(view.shown)-17+'px';$('me').style.bottom=at(view.shown)+'px';b.querySelectorAll('.stop').forEach((e,k)=>{e.style.bottom=at(k*GAP)+'px';e.classList.toggle('on',view.shown>=k*GAP);e.classList.toggle('now',k===level)})}
+$('bar').innerHTML='<div class="rail"></div><div class="fill"></div>'+STAGES.map((t,k)=>`<div class="stop${k===5?' goal':''}">${k===5?`<svg width="18" height="18" viewBox="0 0 24 24" fill="#1a0d10">${TEMPLE}</svg>`:''}<span>${t}</span></div>`).join('')+'<div id="me"></div>';
 $('tags').innerHTML=LAND.map((l,i)=>`<span id="t${i}">${l[2]}</span>`).join('')+'<b id="plus"></b>';
-const ro=new ResizeObserver(()=>{size();hud();paint(performance.now())});ro.observe($('view'));
+const ro=new ResizeObserver(()=>{size();hud();paint(performance.now())});ro.observe($('view'));ro.observe($('app'));
 const vv=window.visualViewport;vv?.addEventListener('resize',()=>{$('app').style.setProperty('--vh',vv.height+'px');scrollTo(0,0)});
 function leap(gain){const id=++job,from=view.shown,to=pos(),d=Math.abs(to-from),t0=performance.now(),ms=calm||!d?0:900+Math.sqrt(d)*32,up=to>from;$('plus').textContent=gain?'+'+ft(gain):'';
 if(!ms){view.shown=to;hud();return}
 view.face=X(to)<X(from)-1?-1:1;view.pose='crouch';
-const go=t=>{if(id!==job)return;const k=Math.max(0,Math.min(1,(t-t0-(up?170:0))/ms)),e=1-Math.pow(1-k,3);if(k>0){view.pose=up?(k<.9?'fly':'stand'):'stand';view.lines=up&&k<.72}view.shown=k<1?from+(to-from)*e:to;view.hop=up?Math.sin(Math.PI*k)*46:0;hud();if(k<1)requestAnimationFrame(go);else{view.pose='crouch';view.lines=false;view.hop=0;setTimeout(()=>{if(id===job)view.pose='stand'},130)}};requestAnimationFrame(go)}
+const go=t=>{if(id!==job)return;const k=Math.max(0,Math.min(1,(t-t0-(up?170:0))/ms)),e=1-Math.pow(1-k,3);if(k>0){view.pose=up?(k<.9?'fly':'stand'):'stand';view.lines=up&&k<.72}view.shown=k<1?from+(to-from)*e:to;view.hop=up?Math.sin(Math.PI*k)*80:0;hud();if(k<1)requestAnimationFrame(go);else{view.pose='crouch';view.lines=false;view.hop=0;setTimeout(()=>{if(id===job)view.pose='stand'},130)}};requestAnimationFrame(go)}
 function rest(){job++;view.pose='stand';view.lines=false;view.hop=0;view.face=1;$('plus').textContent=''}
 
 // Typewriter. Sounds are made in the browser, so there are no audio files.
@@ -62,44 +64,52 @@ return{clear(){inp.value='';old='';draw(true)},
 fix(name,done){if(calm)return done();inp.disabled=true;let i=0;const step=Math.min(38,650/name.length);sound('back');ink.classList.add('x');draw();setTimeout(()=>{ink.classList.remove('x');inp.value='';draw(true);const id=setInterval(()=>{if(!inp.isConnected)return clearInterval(id);inp.value=name.slice(0,++i);const c=name[i-1].toLowerCase();press(c);if(i%2)sound('key');strike(c);draw();if(i>=name.length){clearInterval(id);setTimeout(done,300)}},step)},420)}}}
 
 
-function dress(){clearInterval(timer);$('app').classList.add('dress');$('dress').innerHTML=`<div id="look"><img alt="Your lawyer"></div><div id="opts"><h2 tabindex="-1">Customize your lawyer</h2>${Object.entries(CHOICES).map(([k,[t,o]])=>`<fieldset><legend>${t}</legend><div class="pick">${o.map((v,i)=>v[0]==='#'?`<button class="sw" style="background:${v}" data-c="${k}" data-v="${i}" aria-label="${t} ${i+1}"></button>`:`<button data-c="${k}" data-v="${i}">${v}</button>`).join('')}</div></fieldset>`).join('')}<div class="row left"><button id="done">Save and go back</button><button class="alt" id="mix">Surprise me</button></div></div>`;
+function dress(){const from=$('app').dataset.on;$('app').classList.add('dress');$('dress').innerHTML=`<div id="look"><img alt="Your lawyer"></div><div id="opts"><button class="back" id="done">${ARROW}Save and go back</button><h2 tabindex="-1">Customize your lawyer</h2>${Object.entries(CHOICES).map(([k,[t,o]])=>`<fieldset><legend>${t}</legend><div class="pick">${o.map((v,i)=>v[0]==='#'?`<button class="sw" style="background:${v}" data-c="${k}" data-v="${i}" aria-label="${t} ${i+1}"></button>`:`<button data-c="${k}" data-v="${i}">${v}</button>`).join('')}</div></fieldset>`).join('')}<div class="row left"><button class="alt" id="mix">Surprise me</button></div></div>`;
 const show=async()=>{for(const b of $('dress').querySelectorAll('[data-c]'))b.setAttribute('aria-pressed',String(me[b.dataset.c]===+b.dataset.v));store.set('me',me);await dressHero();const im=$('look')?.firstChild;if(im&&hero.full)im.src=hero.full};show();$('dress').scrollTop=0;$('dress').querySelector('h2').focus({preventScroll:true});
-$('dress').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){me={...me,[b.dataset.c]:+b.dataset.v};show()}else if(b.id==='mix'){for(const k in CHOICES)me[k]=Math.floor(Math.random()*CHOICES[k][1].length);show()}else if(b.id==='done'){$('app').classList.remove('dress');$('dress').innerHTML='';home()}}}
+$('dress').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){me={...me,[b.dataset.c]:+b.dataset.v};show()}else if(b.id==='mix'){for(const k in CHOICES)me[k]=Math.floor(Math.random()*CHOICES[k][1].length);show()}else if(b.closest('#done')){$('app').classList.remove('dress');$('dress').innerHTML='';from==='end'?end():home()}}}
 
-function home(){clearInterval(timer);rest();const done=store.get('day4');if(done?.day===day){g=done.g;view.shown=pos();hud();return end()}
-g=null;view.shown=0;hud();
-$('play').innerHTML=`<h2>Get your case to the Supreme Court</h2><p>It sits 10,000 ft up. You get seven prompts to reach it, and rarer answers leap further. Each prompt has one best answer, worth 5,000 ft.</p><div class="row"><button id="go">Start</button><button class="alt" id="custom">Customize your lawyer</button></div>${note()}`;
-$('go').onclick=()=>start(daily());$('custom').onclick=dress}
+// Going back never loses a climb: it is saved, and the home page offers to continue it. A prompt that is
+// already on screen keeps its deadline, so leaving does not buy time to look things up.
+const ARROW='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 2L4 8l6 6"/></svg>';
+$('back').innerHTML=ARROW+'Back';
+const save=()=>store.set('run',g&&g.on!=='end'?{day,g}:null),saved=()=>{const r=store.get('run');return r?.day===day&&r.g?.ids?.every(byId)?r.g:null};
+const back=()=>{if($('app').classList.contains('dress'))$('done').click();else if($('app').dataset.on!=='home'){save();home()}};
+$('back').onclick=back;addEventListener('keydown',e=>{if(e.key==='Escape')back()});
+const resume=s=>{g=s;view.shown=pos();({ask,ruled,end})[g.on]()};
+function home(){clearInterval(timer);rest();const done=store.get('day4'),over=done?.day===day,run=!over&&saved();g=null;view.shown=0;screen('home');$('main').scrollTop=0;
+$('play').innerHTML=`<h1 class="logo">${NAME}</h1><p class="sub">The daily climb</p><p>7 prompts. ${LEN} seconds each. Rarer answers climb higher. Get your case 10,000 ft up to the Supreme Court.</p><div class="row"><button id="go">${over?"See today's results":run?'Continue your climb':'Start climbing'}</button><button class="alt" id="custom">Customize your lawyer</button></div>${over?`<p>New prompts in <span id="wait">${wait()}</span>.</p>`:''}${note()}`;
+$('go').onclick=()=>over?resume(done.g):run?resume(run):start(daily());$('custom').onclick=dress}
 const note=()=>'<small>Prototype: rarity is estimated by hand. Not affiliated with Krillion. Trivia, not legal advice.</small>';
 const wait=()=>{const n=new Date(),m=Math.ceil((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/6e4);return m>59?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`};
 // A page left open past midnight moves on to the new set, unless a climb is under way.
 setInterval(()=>{if((g&&g.on!=='end')||$('app').classList.contains('dress'))return;if(today()!==day){day=today();home()}else if($('wait'))$('wait').textContent=wait()},15e3);
-function start(ids){rest();g={ids,i:0,log:[],obj:1,struck:null,left:LEN,on:'ask'};view.shown=0;hud();pan(2400);ask()}
-function ask(){const p=byId(g.ids[g.i]);g.on='ask';$('main').scrollTop=0;
+function start(ids){rest();g={ids,i:0,log:[],obj:1,struck:null,left:LEN,on:'ask'};view.shown=0;ask();pan(2400)}
+function ask(){const p=byId(g.ids[g.i]);g.on='ask';screen('ask');$('main').scrollTop=0;
 $('play').innerHTML=`<h2>${esc(p.q)}</h2><form id="f"><input id="answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Your answer">${MACHINE}</form><div id="clock"><i></i></div><p id="msg">${g.struck?'Struck: '+esc(g.struck)+'. This one is final.':`Prompt ${g.i+1} of ${g.ids.length}. Type, then press Return.`}</p>`;
-const inp=$('answer'),tw=machine(inp);inp.focus({preventScroll:true});const endAt=Date.now()+g.left*1000;clearInterval(timer);
-const bar=$('clock').firstElementChild;timer=setInterval(()=>{g.left=Math.max(0,(endAt-Date.now())/1000);bar.style.width=Math.ceil(g.left/LEN*30)/30*100+'%';if(!g.left)rule(null)},100);
+const inp=$('answer'),tw=machine(inp);inp.focus({preventScroll:true});g.endAt||=Date.now()+g.left*1000;save();clearInterval(timer);
+const bar=$('clock').firstElementChild;timer=setInterval(()=>{g.left=Math.max(0,(g.endAt-Date.now())/1000);bar.style.width=g.left/LEN*100+'%';if(!g.left)rule(null)},100);
 $('f').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;sound('return');const o=find(p,v);if(o&&o.n!==g.struck){if(exact(p,v))return rule(o);clearInterval(timer);$('msg').textContent='Autocorrected';return tw.fix(o.n,()=>rule(o,v))}$('msg').textContent=o?'That one was struck. Try another.':`"${v}" is not in our record. Try another.`;tw.clear()}}
-function rule(o,typed){clearInterval(timer);g.log.push({id:g.ids[g.i],n:o?.n||'No answer',t:o?.t||0,typed});g.on='ruled';leap(LEAP[o?.t||0]);ruled()}
+function rule(o,typed){clearInterval(timer);g.log.push({id:g.ids[g.i],n:o?.n||'No answer',t:o?.t||0,typed});g.on='ruled';g.endAt=0;save();leap(LEAP[o?.t||0]);ruled()}
 const some=(p,l)=>{const at=t=>p.all.filter(o=>o.t===t&&o.n!==l.n),deep=at(5);return`${deep.length?'Deep cuts':'Next rarest'}: ${shuffle(deep.length?deep:at(4),day*31+l.n.length).slice(0,3).map(o=>esc(o.n)).join(', ')}`};
-function ruled(){const l=g.log[g.i],lastQ=won()||g.i===g.ids.length-1,can=g.obj&&!won()&&l.t>0&&l.t<5;
+function ruled(){screen('ruled');const l=g.log[g.i],lastQ=won()||g.i===g.ids.length-1,can=g.obj&&!won()&&l.t>0&&l.t<5;
 $('play').innerHTML=`<p class="rank">${TIERS[l.t]}${l.t?`: ${ft(LEAP[l.t])} leap`:''}</p><h2>${esc(l.n)}</h2>${l.typed?`<p>Autocorrected from "${esc(l.typed)}"</p>`:''}${can?'<p>Object once per game to strike this and try for a rarer answer.</p>':''}<div class="row"><button id="next">${won()?'Enter the Supreme Court':lastQ?'See your result':'Next'}</button>${can?'<button class="alt" id="obj">Object</button>':''}</div>`;
 $('next').onclick=()=>{g.i++;g.struck=null;g.left=LEN;lastQ?finish():ask()};$('next').focus({preventScroll:true});
 if(can)$('obj').onclick=()=>{g.obj=0;g.struck=l.n;g.log.pop();g.left=15;leap();ask()}}
-function finish(){g.on='end';{const s=store.get('streak');store.set('streak',{d:day,n:s&&day-s.d===1?s.n+1:s?.d===day?s.n:1});store.set('day4',{day,g})}end()}
+function finish(){g.on='end';{const s=store.get('streak');store.set('streak',{d:day,n:s&&day-s.d===1?s.n+1:s?.d===day?s.n:1});store.set('day4',{day,g});store.set('run',null)}end()}
 
 // Sharing. X takes text through a link. Instagram has no link for stories, so the page makes a 1080 by 1920 picture.
 const verdict=()=>{const w=won(),k=g.log.findIndex((_,i)=>sum(i+1)>=SUMMIT)+1;return w?`I reached the Supreme Court in ${k}/${g.ids.length}`:`My case made it to ${{'Small claims':'small claims','Trial court':'the trial court','Court of appeals':'the court of appeals','En banc review':'en banc review','Cert petition':'the cert petition'}[stage()]}, ${ft(pos())} up`};
-const boxes=()=>g.log.map(l=>['⬛','⬜','🟫','🟧','🟥','🟪','🟨'][l.t]).join('');
+const boxes=()=>g.log.map(l=>['⬛','⬜','🟦','🟧','🟥','🟪','🟨'][l.t]).join('');
 const shareText=()=>`${NAME} no. ${number()}\n${verdict()}\n${boxes()}${SITE?'\n'+SITE:''}`;
-async function story(){await Promise.all(['64px "Press Start 2P"','64px VT323'].map(f=>document.fonts.load(f))).catch(()=>{});const w=216,h=384,a=mk(w,h),q=a.getContext('2d'),n=pos(),lv=Math.floor(n/GAP);q.imageSmoothingEnabled=false;
-const base=238,cam=base-Math.round(Y(lv*GAP)/PX),top=Math.round(cam-SKYTOP/PX);for(let x=0;x<w;x+=8)q.drawImage(S.sky,x,top);STARS.slice(0,150).forEach(s=>{q.fillStyle=s.s?'#fff':'#b9b0dc';q.fillRect(s.x*w/700|0,s.y*.3|0,s.s?2:1,s.s?2:1)});
-const put=(s,x,y)=>s&&q.drawImage(s.c,Math.round(w/2+(x-280)/PX+s.x),Math.round(base+y/PX+s.y));put(S.moon,470,-330);put(S.f1,110,-190);put(S.f2,500,-250);put(lv===5?S.big:S.glow,cx(lv),-90);put(S['c'+lv+1],0,0);put(S.n0,60,175);put(S.n2,520,235);const hx=X(lv*GAP);put(S.puff,hx,16);put(hero.stand,hx,16);
-const c=mk(1080,1920),d=c.getContext('2d');d.imageSmoothingEnabled=false;d.drawImage(a,0,0,1080,1920);d.textAlign='center';d.lineJoin='miter';const text=(t,y,z,col,f='"Press Start 2P"')=>{d.font=`${z}px ${f},monospace`;while(d.measureText(t).width>960&&z>20)d.font=`${--z}px ${f},monospace`;d.lineWidth=Math.max(10,z/4);d.strokeStyle='#140c20';d.strokeText(t,540,y);d.fillStyle=col;d.fillText(t,540,y)};
-text(NAME.toUpperCase(),340,88,'#ffe28a');text(`Daily no. ${number()}`,430,64,'#fff','VT323');
-const v=won()?['I reached the','Supreme Court',`in ${verdict().split(' in ')[1]}`]:['My case reached',stage(),`${ft(n)} up`];text(v[0],1370,40,'#fff');text(v[1],1450,60,'#ffe28a');text(v[2],1520,40,'#fff');
-const col=['#2a2338','#efe6dc','#a9683c','#f0913c','#d1363f','#a45fd0','#ffd24a'],z=96,gap=22,x0=540-(g.log.length*(z+gap)-gap)/2;g.log.forEach((l,i)=>{const x=x0+i*(z+gap);d.fillStyle='#140c20';d.fillRect(x-8,1562,z+16,z+16);d.fillStyle=col[l.t];d.fillRect(x,1570,z,z);d.fillStyle='#ffffff55';d.fillRect(x,1570,z,12)});
-if(SITE)text(SITE.replace(/^https?:\/\//,''),1770,56,'#fff','VT323');return new Promise(r=>c.toBlob(r,'image/png'))}
+async function story(){await document.fonts.load('64px VT323').catch(()=>{});const w=540,h=960,c=mk(w*2,h*2),q=c.getContext('2d'),n=pos(),lv=Math.floor(n/GAP),base=590;q.scale(2,2);
+q.drawImage(S.sky,0,base-Y(lv*GAP)-SKYTOP,w,6100);q.fillStyle='#fff';STARS.slice(0,150).forEach(s=>{q.globalAlpha=s.s?.9:.45;q.fillRect(s.x*w/700,s.y*.8,s.s?2.4:1.5,s.s?2.4:1.5)});q.globalAlpha=1;
+const put=(s,x,y)=>s&&q.drawImage(s.c,w/2+x-280+s.x,base+y+s.y,s.w,s.h);put(S.moon,470,-330);put(S.f1,110,-190);put(S.f2,500,-250);put(lv===5?S.big:S.glow,cx(lv),-90);put(S['c'+lv+1],0,0);const hx=X(lv*GAP);put(S.puff,hx,16);put(hero.stand,hx,16);
+const f=q.createLinearGradient(0,600,0,700);f.addColorStop(0,'#0b0f1c00');f.addColorStop(1,'#0b0f1ce6');q.fillStyle=f;q.fillRect(0,600,w,360);q.fillStyle='#0003';for(let y=0;y<h;y+=2)q.fillRect(0,y,w,.7);
+q.textAlign='center';const text=(t,y,z,col)=>{q.font=`${z}px VT323,monospace`;while(q.measureText(t).width>480&&z>12)q.font=`${--z}px VT323,monospace`;q.fillStyle=col;q.fillText(t,w/2,y)};
+for(const[d,col]of[[-2.5,'#d1363f'],[2.5,'#3cc3d8'],[0,'#fff4dc']]){q.save();q.translate(d,0);text(NAME.toUpperCase(),178,96,col);q.restore()}text(`Daily climb no. ${number()}`,212,28,'#c4cede');
+const v=won()?['I reached the','Supreme Court',`in ${g.log.length} ${g.log.length===1?'answer':'answers'}`]:['My case reached',stage(),`${ft(n)} up`];text(v[0],690,28,'#c4cede');text(v[1],734,58,'#ffd24a');text(v[2],764,28,'#fff');
+const z=38,gap=12,x0=w/2-(g.log.length*(z+gap)-gap)/2;g.log.forEach((l,i)=>{q.fillStyle=TINTS[l.t];q.fillRect(x0+i*(z+gap),784,z,z)});
+if(SITE)text(SITE.replace(/^https?:\/\//,''),850,28,'#fff');return new Promise(r=>c.toBlob(r,'image/png'))}
 let pic=null;const saver=window.claude?.use?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);let dl=null;saver.then(v=>dl=v);
 async function toStory(){const m=$('msg'),name='lexillion-story.png';if(!pic)return m.textContent='Still drawing your picture. Try again in a second.';const file=new File([pic],name,{type:'image/png'}),how='Open Instagram, start a story and pick this picture.';
 const img=$('pic');img.src=URL.createObjectURL(pic);img.hidden=false;
@@ -107,13 +117,33 @@ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[file]}))
 if(dl)try{await dl.save({filename:name,data:pic});m.textContent='Picture saved. '+how;return}catch{}
 else if(!window.claude){const a=document.createElement('a');a.href=img.src;a.download=name;a.click();m.textContent='Picture saved. '+how;return}
 m.textContent='Press and hold the picture below, or right-click it, to save it. '+how}
-function end(){g.on='end';$('plus').textContent='';$('main').scrollTop=0;const n=pos(),w=won(),k=g.log.findIndex((_,i)=>sum(i+1)>=SUMMIT)+1,sk=store.get('streak')?.n;
-$('play').innerHTML=`<h2>${w?`You reached the Supreme Court in ${k} answers`:`Your case stopped ${ft(SUMMIT-n)} short`}</h2><p>${sk>1?sk+'-day streak. ':''}New prompts in <span id="wait">${wait()}</span>.</p><div class="row"><a class="btn" id="x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shareText())}">Post to X</a><button id="ig">Instagram story</button></div><div class="row"><button class="alt" id="copy">Copy result</button><button class="alt" id="custom">Customize</button></div><p id="msg"></p><img id="pic" alt="Your result as a story picture" hidden><ul>${g.log.map(l=>{const p=byId(l.id);return`<li><h3>${esc(p.q)}</h3><div class="you"><span>You: ${esc(l.n)}</span><b>+${ft(LEAP[l.t])}</b></div><div class="best"><span>Best answer: ${esc(p.best)}</span><b>${l.t===6?'You got it':ft(LEAP[6])}</b></div><p>${some(p,l)}</p></li>`}).join('')}</ul>${note()}`;
-pic=null;art1.then(story).then(b=>pic=b).catch(()=>{});$('ig').onclick=toStory;$('custom').onclick=dress;
+
+// Results page.
+const TINTS=['#566078','#a9b8cf','#5fd4e6','#f0913c','#e64458','#a78bfa','#ffd24a'];
+const ICONS=['<circle cx="12" cy="12" r="8"/><path d="M14.500 9.500q-1-1.500-2.500-1.500-2.500 0-2.500 2t2.500 2 2.500 2-2.500 2q-1.500 0-2.500-1.500M12 6.500v11"/>','<path d="M8 8l5-5 5 5-5 5zM11.500 11.500L4 19M3 21h9"/>','<path d="M12 3v17M7 20h10M4 7h16M4 7l-2.500 6h5zM20 7l-2.500 6h5z"/>','<circle cx="12" cy="8" r="3"/><circle cx="5" cy="10" r="2.500"/><circle cx="19" cy="10" r="2.500"/><path d="M6.500 20q0-7 5.500-7t5.500 7M1.500 19q0-5 4-5M22.500 19q0-5-4-5"/>','<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 11h7M9 14h7M9 17h4"/>','<path d="M3 9l9-6 9 6zM5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/>'];
+const icon=(k,col,size=22)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${col}" stroke-width="1.700" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg>`;
+const RULING=['Barely past the front desk.','You got your day in court.','Someone thinks you have a point.','The full bench is listening.','One good answer from the top.','The highest court in the land.'];
+// There are no player records yet, so the curve comes from 4,000 simulated games. ODDS is a guess at how
+// often a player lands on each kind of answer. Swap in real scores once the game has a server.
+const ODDS=[.25,.22,.24,.14,.09,.045,.015],FIELD=(()=>{let s=20271;const r=()=>(s=s*48271%2147483647)/2147483647;return Array.from({length:4000},()=>{let n=0,k=0;while(k<7&&n<SUMMIT){let x=r(),t=0;while(t<6&&(x-=ODDS[t])>0)t++;n+=LEAP[t];k++}return[Math.min(SUMMIT,n),k]})})();
+const beat=()=>{const n=pos(),k=g.log.length;return Math.min(99,Math.round(FIELD.filter(([a,b])=>a<n||(a===SUMMIT&&n===SUMMIT&&b>k)).length/FIELD.length*100))};
+function curve(){const W=448,H=96,x=n=>n/SUMMIT*W,d=Array.from({length:57},(_,i)=>{const at=i/56*SUMMIT;return FIELD.reduce((s,[n])=>s+Math.exp(-(((n-at)/620)**2)/2),0)}),top=Math.max(...d),y=v=>H-v/top*(H-6),pts=d.map((v,i)=>`${(i/56*W).toFixed(1)} ${y(v).toFixed(1)}`),n=pos(),at=Math.round(n/SUMMIT*56),px=x(n);
+return`<svg class="chart" viewBox="-10 0 468 122" role="img" aria-label="Estimated spread of scores. You are at ${ft(n)}."><path d="M0 ${H}L${pts.join('L')}L${W} ${H}z" fill="#4fc4d822"/><path d="M${pts.join('L')}" fill="none" stroke="#4fc4d8" stroke-width="1.600"/><path d="M0 ${H}H${W}" stroke="#3a465c"/>${[0,2,4,6,8,10].map(k=>Math.abs(k*1000-n)<700?'':`<text x="${x(k*1000)}" y="114">${k?k+'k':0}</text>`).join('')}<path d="M${px} ${H}V${y(d[at])}" stroke="#ff4d6a" stroke-width="1.600"/><circle cx="${px}" cy="${y(d[at])}" r="4" fill="#ff4d6a"/><text x="${px}" y="114" class="me">YOU</text></svg>`}
+function climb(){const y=v=>176-v/5000*160,x=i=>70+i*61;
+return`<svg class="chart" viewBox="0 0 468 204" role="img" aria-label="Each answer's leap. ${g.log.map((l,i)=>`Prompt ${i+1}: ${ft(LEAP[l.t])}`).join('. ')}.">${[0,1,2,3,4,5].map(k=>`<path d="M34 ${y(k*1000)}H462" stroke="#2b3548" stroke-dasharray="3 4"/><text x="28" y="${y(k*1000)+4}" class="end">${k?k+'k':0}</text>`).join('')}${g.ids.map((_,i)=>{const l=g.log[i],c=l&&TINTS[l.t],v=l&&y(LEAP[l.t]);return`<text x="${x(i)}" y="198">${i+1}</text>`+(l?(l.t?`<path d="M${x(i)} 176V${v}" stroke="${c}" stroke-opacity=".6" stroke-width="1.500"/><circle cx="${x(i)}" cy="${v}" r="13" fill="#0e1424"/><g transform="translate(${x(i)-10} ${v-10})">${icon(l.t-1,c,20)}</g>`:`<path d="M${x(i)-5} 171l10 10m0-10l-10 10" stroke="${c}" stroke-width="2"/>`):'')}).join('')}</svg>`}
+function end(){g.on='end';$('plus').textContent='';screen('end');$('main').scrollTop=0;const n=pos(),lv=Math.floor(n/GAP),k=g.log.length,sk=store.get('streak')?.n;
+$('play').innerHTML=`<div class="top"><b class="logo">${NAME}</b><span>Climb #${number()} complete</span></div><h2 class="score"><b>${n.toLocaleString('en-US')}</b><span>ft up${won()?`, in ${k} ${k===1?'answer':'answers'}`:`, ${ft(SUMMIT-n)} short`}</span></h2>
+${curve()}<p class="beat">Better than ${beat()}% of players <i>estimated</i></p>
+<h3>Climb log <i>higher = rarer</i></h3>${climb()}
+<h3>The ruling</h3><ol class="ruling">${STAGES.map((t,i)=>`<li${i===lv?' class="on" aria-current="true"':''}>${icon(i,TINTS[i+1])}<span style="color:${TINTS[i+1]}">${i===5?'10,000':(i*GAP).toLocaleString('en-US')+'+'}</span><p>${t}. ${RULING[i]}</p></li>`).join('')}</ol>
+<div class="cta"><button id="copy">Copy result</button><button class="alt" id="share" aria-expanded="false">Share...</button></div><div class="cta" id="ways" hidden><a class="btn alt" id="x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shareText())}">Post to X</a><button class="alt" id="ig">Instagram story</button></div><p id="msg" role="status"></p><img id="pic" alt="Your result as a story picture" hidden>
+<p>${sk>1?sk+'-day streak. ':''}New prompts in <span id="wait">${wait()}</span>.</p>
+<h3>The record</h3><ul>${g.log.map(l=>{const p=byId(l.id);return`<li><h4>${esc(p.q)}</h4><div><span>You: ${esc(l.n)}</span><b style="color:${TINTS[l.t]}">+${ft(LEAP[l.t])}</b></div><div class="best"><span>Best answer: ${esc(p.best)}</span><b>${l.t===6?'You got it':ft(LEAP[6])}</b></div><p>${some(p,l)}</p></li>`}).join('')}</ul><small>The player curve is an estimate from simulated games, because there are no player records yet.</small>${note()}`;
+pic=null;art1.then(story).then(b=>pic=b).catch(()=>{});$('ig').onclick=toStory;$('share').onclick=()=>{const w=$('ways');w.hidden=!w.hidden;$('share').setAttribute('aria-expanded',String(!w.hidden));if(!w.hidden)$('x').focus()};
 $('copy').onclick=async()=>{const t=shareText();try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Paste it anywhere.'}catch{$('msg').textContent=t}}}
 
 const art1=loadArt();
-const boot=s=>{if(s?.g&&s.day===day&&s.g.ids.every(byId)){g=s.g;view.shown=pos();hud();({ask,ruled,end})[g.on]?.()}else home()};
+const boot=s=>{const done=store.get('day4');if(s?.g&&s.day===day&&s.g.ids.every(byId))resume(s.g);else if(done?.day===day)resume(done.g);else home()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({g,day}));hot?.ready?hot.ready(boot):boot(hot?.data);
 size();requestAnimationFrame(loop);
 window.LX={find,exact,byId,LEAP,daily,EPOCH,shareText,view,get pic(){return pic},get g(){return g}};
