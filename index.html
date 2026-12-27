@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>First Impression</title>
-<meta name="claude:search" content="A playable law trivia game. Players get seven legal prompts against a 30 second clock, and the rarity of each correct answer decides how many stairs a small lawyer climbs, from small claims up to the Supreme Court. Dark full-screen staircase where the view moves up and lamps light each court as it is reached. A daily rare-answer game in the family of Krillion, with practice packs and a shareable result.">
+<meta name="claude:search" content="A playable law trivia game. Players get seven legal prompts against a 30 second clock, and the rarity of each correct answer decides how many stairs a small lawyer climbs, from small claims up to the Supreme Court. Dark full-screen staircase where the view moves up and lamps light each court as it is reached. A daily rare-answer game in the family of Krillion, with one new set each day and a shareable result.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Libre+Franklin:wght@400;600;700&display=swap">
 <style>
@@ -59,16 +59,20 @@ summary{cursor:pointer;padding:10px;color:var(--dim)}ul{list-style:none;padding:
 <script>{
 const $=i=>document.getElementById(i),TIERS=['Out of time','Obvious','Familiar','Uncommon','Rare','One of a kind'],PTS=[0,1,3,6,9,12],LEN=30;
 const TOP=50,STAGES=['Small claims','Trial court','Court of appeals','En banc review','Cert petition','Supreme Court'],WALLS=['#2a0d15','#2b1020','#231229','#161a30','#2b1a12','#43101c'];
-const PACKS=[['pop','Courtroom drama'],['bench','Bench and Bill of Rights'],['1l','1L survival']];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(vs|versus)\b/g,'v').trim().replace(/^(the|a|an) /,'').replace(/ (amendment|court)$/,'');
 for(const p of PROMPTS){p.all=[];p.map=new Map();p.a.forEach((s,i)=>s.split(';').forEach(e=>{const al=e.split('|'),o={n:al[0],t:i+1};p.all.push(o);if(p.last)al.push(al[0].split(' ').pop());al.forEach(x=>{const k=norm(x);if(!p.map.has(k))p.map.set(k,o)})}))}
 const dist=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,d+(a[i-1]!==b[j-1]));d=t}}return r[b.length]};
 function find(p,s){const k=norm(s);if(!k)return null;if(p.map.has(k))return p.map.get(k);const lim=k.length>8?2:k.length>4?1:0;if(!lim)return null;let best=lim+1,hit=null,tie=false;for(const[a,o]of p.map){if(a.length<4||Math.abs(a.length-k.length)>lim)continue;const d=dist(k,a);if(d<best){best=d;hit=o;tie=false}else if(d===best&&o!==hit)tie=true}return tie?null:hit}
-const store={get(k){try{return JSON.parse(localStorage.getItem('fi-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('fi-'+k,JSON.stringify(v))}catch{}}};
-const now=new Date(),day=Math.round(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5),byId=id=>PROMPTS.find(p=>p.id===id);
+const store={get(k){try{return JSON.parse(localStorage.getItem('fi2-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('fi2-'+k,JSON.stringify(v))}catch{}}};
+const today=()=>{const n=new Date();return Math.round(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5)},byId=id=>PROMPTS.find(p=>p.id===id);
 function shuffle(a,seed){a=[...a];for(let i=a.length-1;i>0;i--){seed=(Math.imul(seed^seed>>>15,2246822519)+i*7919)>>>0;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
-const daily=()=>{const s=shuffle(PROMPTS.map(p=>p.id),(day>>1)*2654435761>>>0);return day%2?s.slice(7):s.slice(0,7)};
+let day=today();
+// One set a day, the same for everyone. All prompts are used once per cycle. Each half of the
+// list is shuffled on its own, so a prompt never comes back within a few days.
+const EPOCH=Math.round(Date.UTC(2026,11,27)/864e5),number=()=>day-EPOCH+1;
+const cycle=c=>{const ids=PROMPTS.map(p=>p.id),m=ids.length>>1,k=Math.imul(c+11,2654435761)>>>0;return[...shuffle(ids.slice(0,m),k),...shuffle(ids.slice(m),k^40503)]};
+const daily=(d=day)=>{const n=PROMPTS.length,out=[];for(let i=0;i<7;i++){const at=(d-EPOCH)*7+i,c=Math.floor(at/n);out.push(cycle(c)[at-c*n])}return out};
 let g=null,timer=0;
 const goal=()=>g?Math.round(TOP*g.ids.length/7):TOP,sum=(k=1e9)=>g?g.log.slice(0,k).reduce((n,l)=>n+PTS[l.t],0):0,score=()=>Math.min(goal(),sum()),pos=()=>Math.min(TOP,sum()*TOP/goal()),stage=()=>STAGES[Math.floor(pos()/10)],won=()=>sum()>=goal();
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -102,13 +106,15 @@ if(!ms){shown=to;place();cam(true);return}
 $('scene').classList.add('walk');
 const go=t=>{const k=Math.max(0,Math.min(1,(t-t0)/ms));shown=from+(to-from)*k;place();cam(shown>=TOP||undefined);if(k<1)raf=requestAnimationFrame(go);else $('scene').classList.remove('walk')};raf=requestAnimationFrame(go)}
 
-function home(){clearInterval(timer);cancelAnimationFrame(raf);const done=store.get('day');if(done?.day===day&&g?.mode!=='daily'){g=done.g;shown=pos();level=-1;place();cam(false);return end()}
+function home(){clearInterval(timer);cancelAnimationFrame(raf);const done=store.get('day');if(done?.day===day){g=done.g;shown=pos();level=-1;place();cam(false);return end()}
 g=null;shown=0;level=-1;place();cam(false);meta();
-$('play').innerHTML=`<h2>Take your case to the Supreme Court</h2><p>Seven prompts. Thirty seconds each. Go for the answer nobody else thinks of.</p><div class="row"><button id="go">Start climbing</button></div>${packs()}`;
-$('go').onclick=()=>start(daily(),'daily')}
-const packs=()=>`<div class="row" id="packs">${PACKS.map(p=>`<button class="alt" data-p="${p[0]}">${p[1]}</button>`).join('')}</div><small>Prototype: rarity is estimated by hand. Not affiliated with Krillion. Trivia, not legal advice.</small>`;
-$('play').onclick=e=>{const b=e.target.closest('[data-p]');if(b)start(shuffle(PROMPTS.filter(p=>p.pack===b.dataset.p).map(p=>p.id),Date.now()>>>0),'pack')};
-function start(ids,mode){cancelAnimationFrame(raf);g={ids,mode,i:0,log:[],obj:1,struck:null,left:LEN,on:'ask'};shown=0;level=-1;$('plus').textContent='';place();cam(true);ask()}
+$('play').innerHTML=`<h2>Take your case to the Supreme Court</h2><p>Seven new prompts every day. Thirty seconds each. Go for the answer nobody else thinks of.</p><div class="row"><button id="go">Start climbing</button></div>${note()}`;
+$('go').onclick=()=>start(daily())}
+const note=()=>'<small>Prototype: rarity is estimated by hand. Not affiliated with Krillion. Trivia, not legal advice.</small>';
+const wait=()=>{const n=new Date(),m=Math.ceil((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/6e4);return m>59?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`};
+// A page left open past midnight moves on to the new set, unless a climb is under way.
+setInterval(()=>{if(g&&g.on!=='end')return;if(today()!==day){day=today();home()}else if($('wait'))$('wait').textContent=wait()},15e3);
+function start(ids){cancelAnimationFrame(raf);g={ids,i:0,log:[],obj:1,struck:null,left:LEN,on:'ask'};shown=0;level=-1;$('plus').textContent='';place();cam(true);ask()}
 function ask(){const p=byId(g.ids[g.i]);g.on='ask';meta();
 $('play').innerHTML=`<h2>${esc(p.q)}</h2><form id="f"><input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" aria-label="Your answer" placeholder="${g.struck?'Something rarer':'Type and press Enter'}"><div id="clock"><i></i></div></form><p id="msg">${g.struck?'Struck: '+esc(g.struck)+'. This one is final.':`Prompt ${g.i+1} of ${g.ids.length}`}</p>`;
 const inp=$('answer');inp.focus({preventScroll:true});let endAt=Date.now()+g.left*1000;clearInterval(timer);
@@ -120,12 +126,11 @@ function ruled(){const l=g.log[g.i],p=byId(l.id),lastQ=won()||g.i===g.ids.length
 $('play').innerHTML=`<p class="rank">${TIERS[l.t]}${l.t?`, up ${PTS[l.t]}`:''}</p><h2>${esc(l.n)}</h2><p>${can?'Object once per game to strike this and try for a rarer answer.':`${l.t===5?'Also rare':'Rarer'}: ${esc(rarer(p,l))}`}</p><div class="row"><button id="next">${won()?'Enter the Court':lastQ?'See your result':'Next'}</button>${can?'<button class="alt" id="obj">Object</button>':''}</div>`;
 $('next').onclick=()=>{g.i++;g.struck=null;g.left=LEN;lastQ?finish():ask()};$('next').focus({preventScroll:true});
 if(can)$('obj').onclick=()=>{g.obj=0;g.struck=l.n;g.log.pop();g.left=15;walk();ask()}}
-function finish(){g.on='end';if(g.mode==='daily'){const s=store.get('streak');store.set('streak',{d:day,n:s&&day-s.d===1?s.n+1:s?.d===day?s.n:1});store.set('day',{day,g})}end()}
+function finish(){g.on='end';{const s=store.get('streak');store.set('streak',{d:day,n:s&&day-s.d===1?s.n+1:s?.d===day?s.n:1});store.set('day',{day,g})}end()}
 function end(){g.on='end';meta();const n=score(),w=won(),max=goal(),k=g.log.findIndex((_,i)=>sum(i+1)>=max)+1,sk=store.get('streak')?.n;
-$('play').innerHTML=`<h2>${w?`You reached the Supreme Court in ${k} answers`:`Your case stopped ${max-n} step${max-n>1?'s':''} short`}</h2>${g.mode==='daily'?`<p>${sk>1?sk+'-day streak. ':''}Next climb tomorrow.</p>`:''}<div class="row"><button id="copy">Share result</button>${g.mode==='daily'?'':'<button class="alt" id="home">Back to today</button>'}</div><p id="msg"></p><details><summary>Your answers</summary><ul>${g.log.map(l=>`<li><span>${esc(l.n)}</span><b>+${PTS[l.t]}</b></li>`).join('')}</ul></details>${packs()}`;
-$('copy').onclick=async()=>{const t=`First Impression, ${g.mode==='daily'?now.toLocaleDateString('en-US',{month:'short',day:'numeric'}):'practice'}\n${w?`Reached the Supreme Court in ${k}/${g.ids.length}`:`${stage()}, ${n}/${max} steps up`}\n${g.log.map(l=>['⬛','⬜','🟫','🟧','🟥','🟨'][l.t]).join('')}`;try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Paste it in a group chat.'}catch{$('msg').textContent=t}};
-if($('home'))$('home').onclick=home}
-const boot=s=>{if(s?.g&&s.day===day){g=s.g;shown=pos();place();cam(false);({ask,ruled,end})[g.on]?.()}else home()};
+$('play').innerHTML=`<h2>${w?`You reached the Supreme Court in ${k} answers`:`Your case stopped ${max-n} step${max-n>1?'s':''} short`}</h2><p>${sk>1?sk+'-day streak. ':''}New prompts in <span id="wait">${wait()}</span>.</p><div class="row"><button id="copy">Share result</button></div><p id="msg"></p><details><summary>Your answers</summary><ul>${g.log.map(l=>`<li><span>${esc(l.n)}</span><b>+${PTS[l.t]}</b></li>`).join('')}</ul></details>${note()}`;
+$('copy').onclick=async()=>{const t=`First Impression, no. ${number()}\n${w?`Reached the Supreme Court in ${k}/${g.ids.length}`:`${stage()}, ${n}/${max} steps up`}\n${g.log.map(l=>['⬛','⬜','🟫','🟧','🟥','🟨'][l.t]).join('')}`;try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Paste it in a group chat.'}catch{$('msg').textContent=t}};}
+const boot=s=>{if(s?.g&&s.day===day&&s.g.ids.every(byId)){g=s.g;shown=pos();place();cam(false);({ask,ruled,end})[g.on]?.()}else home()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({g,day}));hot?.ready?hot.ready(boot):boot(hot?.data);
-window.FI={find,byId,PTS,get g(){return g}};
+window.FI={find,byId,PTS,daily,EPOCH,get g(){return g}};
 }</script></body></html>
