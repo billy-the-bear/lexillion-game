@@ -20,8 +20,8 @@ header{position:relative;z-index:2;grid-row:1;display:grid;grid-template-columns
 header h1{font-size:28px;line-height:1;margin:0;font-weight:400;letter-spacing:.06em}header p{margin:2px 0 0;line-height:1.1;color:var(--gold)}
 h1,h2,h3,h4{font-weight:400}
 .back{justify-self:start;display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--ink);padding:0 8px;letter-spacing:.06em}.back:hover{background:none;color:var(--cool)}
-#mute{justify-self:end;width:44px;padding:0;background:none;border:0;color:var(--ink);display:grid;place-items:center}
-[data-on=home] .back#back{visibility:hidden}[data-on=home] #mute,[data-on=end] #mute{visibility:hidden}
+#tools{justify-self:end;display:flex}#mute,#redo{width:44px;padding:0;background:none;border:0;color:var(--ink);display:grid;place-items:center}
+[data-on=home] .back#back{visibility:hidden}[data-on=home] #tools,[data-on=end] #tools{visibility:hidden}
 header,#view,#main{grid-column:1}
 #view{position:relative;grid-row:2;pointer-events:none}
 [data-on=home] #view,[data-on=end] #view,[data-on=home] #tags,[data-on=end] #tags{display:none}
@@ -85,14 +85,14 @@ ul{list-style:none;padding:0;margin:0}ul li{padding:12px 0;border-bottom:1px sol
 fieldset{border:0;padding:0;margin:20px 0 0}legend{padding:0;margin-bottom:8px;color:var(--cool);text-transform:uppercase;letter-spacing:.12em}.pick{display:flex;flex-wrap:wrap;gap:10px}
 .pick button{background:#11182a;border-color:#3f4c66;color:var(--ink);padding:0 14px}.pick .sw{width:46px;padding:0}.pick [aria-pressed=true]{outline:2px solid var(--gold);outline-offset:2px}
 @media(min-width:900px){#bar{bottom:calc(14px - var(--b))}#main{padding-inline:200px}[data-on=home] #main,[data-on=end] #main{padding-inline:14px}[data-on=ask] #main,[data-on=ruled] #main{background:linear-gradient(90deg,#0b0f1c99,#0b0f1cf2 25% 75%,#0b0f1c99)}#bar{z-index:3}#view{z-index:3}}
-@media(max-width:600px){:root{--b:446px}header{grid-template-columns:76px minmax(0,1fr) 76px;padding-inline:4px}header h1{font-size:25px}header p{font-size:18px}h2{font-size:25px}#main{padding:12px 10px}.keys{gap:8px;margin-top:14px}.keys button{height:36px}.keys .w{flex-basis:62px}#machine{padding-inline:8px}.stop span{display:none}#tags span{font-size:15px}#plus{font-size:32px}#bar{left:8px}.score b{font-size:78px}.sub{font-size:22px}.top span{letter-spacing:.06em}.cta button,.cta .btn{letter-spacing:.06em}
+@media(max-width:600px){#mute,#redo{width:38px}:root{--b:446px}header{grid-template-columns:76px minmax(0,1fr) 76px;padding-inline:4px}header h1{font-size:25px}header p{font-size:18px}h2{font-size:25px}#main{padding:12px 10px}.keys{gap:8px;margin-top:14px}.keys button{height:36px}.keys .w{flex-basis:62px}#machine{padding-inline:8px}.stop span{display:none}#tags span{font-size:15px}#plus{font-size:32px}#bar{left:8px}.score b{font-size:78px}.sub{font-size:22px}.top span{letter-spacing:.06em}.cta button,.cta .btn{letter-spacing:.06em}
 .dress #dress{grid-template-columns:minmax(0,1fr);grid-template-rows:230px auto}#look{height:230px;z-index:1}#look img{height:200px}}
 @media(max-height:690px) and (pointer:fine){:root{--b:250px}.keys{display:none}#machine{padding:14px 0 0}}
 @media(max-height:700px) and (pointer:coarse){.keys button{height:30px}.keys{margin-top:11px}:root{--b:400px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div id="app" data-on="home">
 <canvas id="scene" role="img" aria-label="Courts that sit on clouds, with the Supreme Court highest of all"></canvas><div id="tags" aria-hidden="true"></div>
-<header><button id="back" class="back"></button><div><h1 id="stage"></h1><p id="meta"></p></div><button id="mute"></button></header>
+<header><button id="back" class="back"></button><div><h1 id="stage"></h1><p id="meta"></p></div><div id="tools"><button id="mute"></button></div></header>
 <div id="view"><div id="bar" aria-hidden="true"></div></div>
 <main id="main"><div id="play" aria-live="polite"></div></main>
 <section id="dress" aria-label="Customize your lawyer"></section></div>

@@ -1,4 +1,6 @@
 const SITE='';// Set this to the live address and it is added to every shared result.
+// Restart buttons are for testing. They disappear by themselves once SITE is set for launch.
+const TEST=!SITE;
 const NAME='Lexillion',TIERS=['Out of time','Obvious','Familiar','Uncommon','Rare','Deep cut','The best answer'],LEAP=[0,100,500,1200,2200,3200,5000],LEN=30;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(vs|versus)\b/g,'v').trim().replace(/^(the|a|an) /,'').replace(/ (amendment|court)$/,'');
@@ -75,9 +77,12 @@ $('back').innerHTML=ARROW+'Back';
 const save=()=>store.set('run',g&&g.on!=='end'?{day,g}:null),saved=()=>{const r=store.get('run');return r?.day===day&&r.g?.ids?.every(byId)?r.g:null};
 const back=()=>{if($('app').classList.contains('dress'))$('done').click();else if($('app').dataset.on!=='home'){save();home()}};
 $('back').onclick=back;addEventListener('keydown',e=>{if(e.key==='Escape')back()});
+const again=()=>{clearInterval(timer);store.set('run',null);store.set('day4',null);start(daily())};
+const redo=TEST?'<div class="row"><button class="alt redo">Restart run (testing)</button></div>':'';
+if(TEST){$('mute').insertAdjacentHTML('beforebegin','<button id="redo" class="redo" aria-label="Restart run (testing)" title="Restart run (testing)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12a7.500 7.500 0 1 0 2.500-5.500M8 2.500v4.500h4.500"/></svg></button>');document.addEventListener('click',e=>{if(e.target.closest('.redo'))again()})}
 const resume=s=>{g=s;view.shown=pos();({ask,ruled,end})[g.on]()};
 function home(){clearInterval(timer);rest();const done=store.get('day4'),over=done?.day===day,run=!over&&saved();g=null;view.shown=0;screen('home');$('main').scrollTop=0;
-$('play').innerHTML=`<h1 class="logo">${NAME}</h1><p class="sub">The daily climb</p><p>7 prompts. ${LEN} seconds each. Rarer answers climb higher. Get your case 10,000 ft up to the Supreme Court.</p><div class="row"><button id="go">${over?"See today's results":run?'Continue your climb':'Start climbing'}</button><button class="alt" id="custom">Customize your lawyer</button></div>${over?`<p>New prompts in <span id="wait">${wait()}</span>.</p>`:''}${note()}`;
+$('play').innerHTML=`<h1 class="logo">${NAME}</h1><p class="sub">The daily climb</p><p>7 prompts. ${LEN} seconds each. Rarer answers climb higher. Get your case 10,000 ft up to the Supreme Court.</p><div class="row"><button id="go">${over?"See today's results":run?'Continue your climb':'Start climbing'}</button><button class="alt" id="custom">Customize your lawyer</button></div>${over?`<p>New prompts in <span id="wait">${wait()}</span>.</p>`:''}${over||run?redo:''}${note()}`;
 $('go').onclick=()=>over?resume(done.g):run?resume(run):start(daily());$('custom').onclick=dress}
 const note=()=>'<small>Prototype: rarity is estimated by hand. Not affiliated with Krillion. Trivia, not legal advice.</small>';
 const wait=()=>{const n=new Date(),m=Math.ceil((new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n)/6e4);return m>59?`${Math.floor(m/60)} h ${m%60} min`:`${m} min`};
@@ -137,7 +142,7 @@ ${curve()}<p class="beat">Better than ${beat()}% of players <i>estimated</i></p>
 <h3>Climb log <i>higher = rarer</i></h3>${climb()}
 <h3>The ruling</h3><ol class="ruling">${STAGES.map((t,i)=>`<li${i===lv?' class="on" aria-current="true"':''}>${icon(i,TINTS[i+1])}<span style="color:${TINTS[i+1]}">${i===5?'10,000':(i*GAP).toLocaleString('en-US')+'+'}</span><p>${t}. ${RULING[i]}</p></li>`).join('')}</ol>
 <div class="cta"><button id="copy">Copy result</button><button class="alt" id="share" aria-expanded="false">Share...</button></div><div class="cta" id="ways" hidden><a class="btn alt" id="x" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(shareText())}">Post to X</a><button class="alt" id="ig">Instagram story</button></div><p id="msg" role="status"></p><img id="pic" alt="Your result as a story picture" hidden>
-<p>${sk>1?sk+'-day streak. ':''}New prompts in <span id="wait">${wait()}</span>.</p>
+<p>${sk>1?sk+'-day streak. ':''}New prompts in <span id="wait">${wait()}</span>.</p>${redo}
 <h3>The record</h3><ul>${g.log.map(l=>{const p=byId(l.id);return`<li><h4>${esc(p.q)}</h4><div><span>You: ${esc(l.n)}</span><b style="color:${TINTS[l.t]}">+${ft(LEAP[l.t])}</b></div><div class="best"><span>Best answer: ${esc(p.best)}</span><b>${l.t===6?'You got it':ft(LEAP[6])}</b></div><p>${some(p,l)}</p></li>`}).join('')}</ul><small>The player curve is an estimate from simulated games, because there are no player records yet.</small>${note()}`;
 pic=null;art1.then(story).then(b=>pic=b).catch(()=>{});$('ig').onclick=toStory;$('share').onclick=()=>{const w=$('ways');w.hidden=!w.hidden;$('share').setAttribute('aria-expanded',String(!w.hidden));if(!w.hidden)$('x').focus()};
 $('copy').onclick=async()=>{const t=shareText();try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Paste it anywhere.'}catch{$('msg').textContent=t}}}

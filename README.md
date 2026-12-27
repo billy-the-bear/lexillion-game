@@ -29,7 +29,7 @@ python3 -m http.server
 - `scene.js`: draws the scenery and the climb behind the page
 - `game.js`: the rules, typewriter, customization page, results page and sharing
 
-Set `SITE` at the top of `game.js` to the live address to add it to shared results.
+Set `SITE` at the top of `game.js` to the live address to add it to shared results. Until it is set, the game shows restart buttons for testing. Setting it removes them.
 
 ## Status
 
