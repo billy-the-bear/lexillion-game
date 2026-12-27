@@ -99,3 +99,9 @@ const PLANET='<circle r="24" fill="#d8743a"/><path d="M-24-4Q0 6 24-4V4Q0 14-24 
 const CITY=()=>{let h='';const w=['#2a2140','#352a50','#241c38'];for(let i=0;i<26;i++){const x=i*36,H=40+((i*47)%60);h+=box(x,-H,37,H+120,w[i%3])+rep(3,a=>rep(Math.floor(H/18),b=>((i*7+a*3+b*5)%4?box(x+5+a*10,-H+8+b*16,5,7,'#c99a4a'):'')))}
 h+='<path d="M168 0V-168L180-190L192-168V0Z" fill="#8f86a8"/><path d="M180 0V-190L192-168V0Z" fill="#6d6488"/>'+box(520,-70,190,80,'#9a90b0')+box(572,-96,86,30,'#aaa0c0')+'<path d="M578-96a37 44 0 0 1 74 0z" fill="#bfb5d2"/>'+box(610,-150,10,16,'#d8d0e6')+rep(9,i=>box(530+i*20,-62,7,60,'#c9c0da'));
 for(let i=0;i<32;i++)h+=`<circle cx="${i*30}" cy="${4+(i%3)*4}" r="${15+(i%4)*3}" fill="${i%2?'#1f4a40':'#275a4a'}"/>`;return h+box(0,10,936,140,'#183830')};
+// The lawn below the skyline, seen behind the typewriter at the start of a climb. It tiles sideways.
+const PARK=()=>{const p=(x,y,k,s)=>at(x,y,PROP[k](),s);
+return'<path d="M0 0H936V540H0z" fill="#1e3b33"/><path d="M0 90Q120 50 260 84T520 80T780 78T936 90V540H0z" fill="#244a3b"/><path d="M0 230Q160 190 330 226T640 214T936 230V540H0z" fill="#2b5743"/><path d="M0 400Q200 366 420 396T936 400V540H0z" fill="#326650"/><path d="M430 0q-50 90 30 170t-40 190t60 180h90q-90-90-30-190t-10-180t-20-170z" fill="#b59a72"/><path d="M440 0q-44 90 30 170t-36 190t58 180h14q-90-90-52-184t20-186t-20-170z" fill="#cdb48a"/>'
++p(70,88,'pine',.8)+p(180,76,'tree',.9)+p(330,92,'lamp',.9)+p(600,88,'lamp',.9)+p(700,74,'tree',.9)+p(850,86,'pine',.8)
++p(110,226,'tree',1.2)+p(250,222,'bench',1.1)+p(340,232,'lamp',1.1)+p(620,226,'lamp',1.1)+p(730,216,'statue',1.1)+p(840,226,'tree',1.2)
++p(90,404,'bush',1.4)+p(200,398,'fountain',1.4)+p(330,404,'urn',1.3)+p(660,398,'bench',1.4)+p(770,402,'tree',1.6)+p(880,406,'bush',1.4)};

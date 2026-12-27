@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#f8eed9;--dim:#d3b98f;--line:#6b452b;--gold:#e2b04a;--hot:#d1363f;--cool:#f0c766;--bg:#2f1a0f;--fr:16px;--plate:linear-gradient(#efcb78,#b07d33);--wood:repeating-linear-gradient(90deg,#653b22 0 58px,#744729 58px 62px,#5e361e 62px 131px,#6e4326 131px 134px);--b:432px}
+:root{color-scheme:dark;--ink:#f8eed9;--dim:#d3b98f;--line:#6b452b;--gold:#e2b04a;--hot:#d1363f;--cool:#f0c766;--bg:#2f1a0f;--fr:16px;--plate:linear-gradient(#efcb78,#b07d33);--wood:repeating-linear-gradient(90deg,#653b22 0 58px,#744729 58px 62px,#5e361e 62px 131px,#6e4326 131px 134px);--b:448px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%}
@@ -88,7 +88,6 @@ fieldset{border:0;padding:0;margin:20px 0 0}legend{padding:0;margin-bottom:8px;c
 @media(max-width:600px){#mute,#redo{width:38px}:root{--b:446px}header{grid-template-columns:76px minmax(0,1fr) 76px;padding-inline:4px}header h1{font-size:25px}header p{font-size:18px}h2{font-size:25px}#main{padding:12px 10px}.keys{gap:8px;margin-top:14px}.keys button{height:36px}.keys .w{flex-basis:62px}#machine{padding-inline:8px}.stop span{display:none}#tags span{font-size:15px}#plus{font-size:32px}#bar{left:8px}.score b{font-size:78px}.sub{font-size:22px}.top span{letter-spacing:.06em}.cta button,.cta .btn{letter-spacing:.06em}
 .dress #dress{grid-template-columns:minmax(0,1fr);grid-template-rows:230px auto}#look{height:230px;z-index:1}#look img{height:200px}}
 @media(max-height:690px) and (pointer:fine){:root{--b:250px}.keys{display:none}#machine{padding:14px 0 0}}
-@media(max-height:700px) and (pointer:coarse){.keys button{height:30px}.keys{margin-top:11px}:root{--b:400px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* courtroom: wood panels and brass */
@@ -105,17 +104,24 @@ button,.btn{background:var(--plate);border-color:#7a5320;color:#241204}button:ho
 button.alt,.btn.alt{background:#3d2212;border-color:#a9782f}button.alt:hover,.btn.alt:hover{background:#52301b;border-color:#f0c766}
 #app header{background:var(--wood);border-bottom:2px solid #a9782f}#app[data-on=home] header{background:none;border:0}
 header h1{display:inline-block;background:var(--plate);color:#241204;padding:3px 16px;border:1px solid #2a1606}[data-on=end] header h1{visibility:visible!important}
-#app[data-on=ask] #main,#app[data-on=ruled] #main{background:var(--wood);border-top:6px solid #7a4b2a}
-#app[data-on=ask] #main,#app[data-on=ruled] #main{box-shadow:0 -2px 0 #a9782f}
 #app[data-on=end] #main{background:#4a2a17f0}
 #play .ruling p{color:#cdb288}.ruling .on{background:linear-gradient(90deg,#e2b04a4d,#0000)}.chart text{fill:#cdb288}h3::after{border-top:2px solid #a9782f}#play h3{color:#f3cc72}#pic{border-color:#a9782f}
 #machine{background:linear-gradient(#2c3a45,#171f26);border-color:#a9782f}.keys button{border-color:#a9782f;box-shadow:0 4px 0 #0c1114}#machine::before{background:repeating-linear-gradient(90deg,#0c1114 0 3px,#a9782f 3px 5px)}
 #sheet{border:1px solid #b9a27a;border-bottom:0}#clock{background:#2a1606}
 #bar .rail{background:#7a5a3a}.stop{background:#2f1a0f;border-color:#c9a262}#me{background:#6b4a2c}
+/* gameplay: only the typewriter and small wood plaques sit over the art */
+#app[data-on=ask] #main,#app[data-on=ruled] #main{background:none;border:0;display:flex;scrollbar-width:none}
+[data-on=ask] #play{width:100%}
+[data-on=ask] h2,[data-on=ask] #play #msg,[data-on=ruled] #play{background:#4a2a17;border:1px solid #a9782f;box-shadow:0 3px 0 #2a1606}
+[data-on=ask] h2{width:fit-content;margin:0 auto;padding:4px 16px}
+[data-on=ask] #play #msg{width:fit-content;margin:8px auto 0;padding:1px 12px;color:#f0dfbd}
+[data-on=ruled] #play{padding:16px 26px 20px}
+[data-on=ask] #clock{max-width:500px;height:6px;margin-inline:auto;border:0;outline:1px solid #2a1606}
 .dress #dress{inset:var(--fr);background:#3a2113}#look{background:radial-gradient(#7a5230,#3d2212 75%)}#look{height:calc(var(--vh,100vh) - 2*var(--fr))}.pick button{background:#3d2212;border-color:#a9782f}
-@media(min-width:900px){#app[data-on=ask] #main,#app[data-on=ruled] #main{background:var(--wood)}}
-@media(max-width:600px){:root{--fr:6px;--b:440px}.seal{width:76px;height:76px}.seal svg{width:46px}h1.logo{font-size:clamp(60px,18.500vw,84px)}#look{height:230px!important}header h1{font-size:23px}}
+@media(max-width:600px){:root{--fr:6px;--b:462px}.seal{width:76px;height:76px}.seal svg{width:46px}h1.logo{font-size:clamp(60px,18.500vw,84px)}#look{height:230px!important}header h1{font-size:23px}}
 @media(max-height:980px) and (min-width:601px),(max-height:760px){.seal{display:none}}
+@media(max-height:760px) and (pointer:coarse){.keys button{height:30px}.keys{margin-top:11px}:root{--b:412px}}
+@media(max-width:600px){[data-on=ask] #play #msg{font-size:18px}[data-on=ask] #main{padding-block:8px}}
 </style></head><body><div id="app" data-on="home">
 <canvas id="scene" role="img" aria-label="Courts that sit on clouds, with the Supreme Court highest of all"></canvas><div id="tags" aria-hidden="true"></div>
 <header><button id="back" class="back"></button><div><h1 id="stage"></h1><p id="meta"></p></div><div id="tools"><button id="mute"></button></div></header>

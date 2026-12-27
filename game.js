@@ -35,7 +35,7 @@ const sum=(k=1e9)=>g?g.log.slice(0,k).reduce((n,l)=>n+LEAP[l.t],0):0,pos=()=>Mat
 // Header, progress bar, and where the scene sits behind the page.
 const screen=on=>{const a=$('app');if(a.dataset.on!==on){a.dataset.on=on;size()}hud()};
 function hud(){const n=g?Math.min(5,Math.floor(view.shown/GAP+1e-6)):5,on=$('app').dataset.on,play=on==='ask'||on==='ruled',v=$('view');view.mode=g?'play':'home';
-if(play){view.top=v.offsetTop;view.bottom=v.offsetTop+v.clientHeight;view.want=(view.top+v.clientHeight*.84)/$('app').clientHeight}else{view.top=view.bottom=0;view.want=g?.86:.94}
+if(play){view.top=v.offsetTop;view.bottom=$('app').clientHeight-10;view.want=(view.top+v.clientHeight*.84)/$('app').clientHeight}else{view.top=view.bottom=0;view.want=g?.86:.94}
 $('meta').textContent=!play?'':view.shown>=SUMMIT?'You made it to the top':`Supreme Court: ${ft(SUMMIT-view.shown)} to go`;
 if(n!==level||!g){level=n;$('stage').textContent=g?STAGES[n]:''}
 if(!play)return;const b=$('bar'),h=b.clientHeight,at=n=>17+(h-34)*n/SUMMIT;b.querySelector('.fill').style.height=at(view.shown)-17+'px';$('me').style.bottom=at(view.shown)+'px';b.querySelectorAll('.stop').forEach((e,k)=>{e.style.bottom=at(k*GAP)+'px';e.classList.toggle('on',view.shown>=k*GAP);e.classList.toggle('now',k===level)})}
@@ -106,7 +106,7 @@ function ask(){const p=byId(g.ids[g.i]);g.on='ask';screen('ask');$('main').scrol
 $('play').innerHTML=`<h2>${esc(p.q)}</h2><form id="f"><input id="answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Your answer">${MACHINE}</form><div id="clock"><i></i></div><p id="msg">${g.struck?'Struck: '+esc(g.struck)+'. This one is final.':`Prompt ${g.i+1} of ${g.ids.length}. Type, then press Return.`}</p>`;
 const inp=$('answer'),tw=machine(inp);inp.focus({preventScroll:true});g.endAt||=Date.now()+g.left*1000;save();clearInterval(timer);
 const bar=$('clock').firstElementChild;timer=setInterval(()=>{g.left=Math.max(0,(g.endAt-Date.now())/1000);bar.style.width=g.left/LEN*100+'%';if(!g.left)rule(null)},100);
-$('f').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;sound('return');const o=find(p,v);if(o&&o.n!==g.struck){if(exact(p,v))return rule(o);clearInterval(timer);$('msg').textContent='Autocorrected';return tw.fix(o.n,()=>rule(o,v))}$('msg').textContent=o?'That one was struck. Try another.':`"${v}" is not in our record. Try another.`;tw.clear()}}
+$('f').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;sound('return');const o=find(p,v);if(o&&o.n!==g.struck){if(exact(p,v))return rule(o);clearInterval(timer);$('msg').textContent='Autocorrected';return tw.fix(o.n,()=>rule(o,v))}$('msg').textContent=o?'That one was struck. Try another.':`"${v.length>16?v.slice(0,15)+'...':v}" is not in our record.`;tw.clear()}}
 function rule(o,typed){clearInterval(timer);g.log.push({id:g.ids[g.i],n:o?.n||'No answer',t:o?.t||0,typed});g.on='ruled';g.endAt=0;save();leap(LEAP[o?.t||0]);ruled()}
 const some=(p,l)=>{const at=t=>p.all.filter(o=>o.t===t&&o.n!==l.n),deep=at(5);return`${deep.length?'Deep cuts':'Next rarest'}: ${shuffle(deep.length?deep:at(4),day*31+l.n.length).slice(0,3).map(o=>esc(o.n)).join(', ')}`};
 function ruled(){screen('ruled');const l=g.log[g.i],lastQ=won()||g.i===g.ids.length-1,can=g.obj&&!won()&&l.t>0&&l.t<5;

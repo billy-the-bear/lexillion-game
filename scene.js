@@ -19,7 +19,7 @@ const s=(wide?DECO[5]():DECO[k]())+at(cx(k),0,BUILD[k]())+(wide?FRONT():'')+c;fo
 LAND.forEach(([,,,a],i)=>put('l'+i,raster(cloud(0,2,170,'#b9b0d2','#7a7299')+at(0,2,a),-110,-122,220,200)));
 AIR.forEach((a,i)=>put('a'+i,raster(at(0,0,a[3],a[4]),-110,-80,220,170)));
 for(let i=0;i<4;i++){put('f'+i,raster(cloud(0,0,130+i*46,'#6f668e','#524a72'),-170,-50,340,150));put('n'+i,raster(cloud(0,0,150+i*50,'#d8d0e6','#a79fc0'),-180,-50,360,150))}
-put('moon',raster(MOON,-80,-80,160,160));put('planet',raster(PLANET,-60,-50,120,100));put('city',raster(CITY(),0,-200,936,340,{dim:.25}));
+put('moon',raster(MOON,-80,-80,160,160));put('planet',raster(PLANET,-60,-50,120,100));put('park',raster(PARK(),0,0,936,540,{dim:.3}));put('city',raster(CITY(),0,-200,936,340,{dim:.25}));
 put('beacon',raster(`<g transform="scale(3.200) translate(-12,-12)" fill="#ffe28a">${TEMPLE}</g>`,-45,-45,90,90));put('puff',raster('<path d="M-46 14a13 13 0 0 1 8-20a18 18 0 0 1 31-4a20 20 0 0 1 34 3a13 13 0 0 1 17 17q-4 8-16 8h-62q-9 0-12-4z" fill="#e6def0"/><path d="M-44 14q30 6 86-2q-4 7-14 6h-62q-7 0-10-4z" fill="#a79fc0"/>',-60,-26,120,56));
 S.sky=skyStrip();S.glow=glowSprite(260,[255,196,92],.42);S.big=glowSprite(520,[255,196,92],.42);S.halo=glowSprite(90,[255,226,138],.5);await Promise.all(jobs);await dressHero();ready=true}
 const POSE={stand:'',crouch:'scale(1.14,.76)',fly:'scale(.9,1.12)'};
@@ -40,7 +40,7 @@ q.fillStyle=BANDS.at(-1);q.fillRect(0,0,W,H);q.drawImage(S.sky,0,cam-SKYTOP,W,61
 const high=Math.max(0,Math.min(1,view.cam/3200));for(const s of STARS){if(s.y/1000>.25+high)continue;const y=((s.y+cam*.06)%1000+1000)%1000,x=s.x*W/700;if(y>H)continue;const on=Math.sin(T*2+s.p)>-.55;q.fillStyle=on?'#fff':'#8d85b8';q.globalAlpha=s.s?.9:.45;const r=s.s?2.4:1.5;q.fillRect(x,y,r,r)}
 q.globalAlpha=1;put(S.moon,560,-820,.28);put(S.planet,20,-1330,.34);
 for(const c of FAR){const span=1700,x=((c.x+T*c.v+600)%span+span)%span-600;put(S['f'+c.k],x,c.y,.5)}
-if(S.city){const w=S.city.w-1;for(let i=-2;i<3;i++)put(S.city,280-w/2+i*w,150,.96)}
+if(S.city){const w=S.city.w-1;for(let i=-2;i<3;i++)put(S.city,280-w/2+i*w,150,.96);for(let i=-2;i<3;i++)put(S.park,280-w/2+i*w,176,.96);const y=cam*.96+712;if(y<H){q.fillStyle='#294b43';q.fillRect(0,y,W,H-y)}}
 if(!ready)return;
 const home=view.mode==='home',lvl=home?5:Math.min(5,Math.floor(view.shown/GAP+1e-6));
 LAND.forEach(([n,x],i)=>put(S['l'+i],x,Y(n)+Math.sin(T*1.1+i*2)*4));
