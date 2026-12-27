@@ -1,4 +1,4 @@
-# First Impression
+# Lexillion
 
 A daily law trivia game about rare answers. Your case starts in small claims and you have seven answers to get it to the Supreme Court. The rarer each correct answer is, the further it climbs.
 
@@ -23,8 +23,13 @@ python3 -m http.server
 
 ## Files
 
-- `index.html`: the page, the artwork and the game logic
+- `index.html`: the page and its styles
 - `prompts.js`: the prompts and accepted answers, grouped from most obvious to rarest
+- `art.js`: the courts, landmarks, scenery and lawyer, as small vector drawings
+- `scene.js`: turns the drawings into pixel art and draws the top screen
+- `game.js`: the rules, typewriter, customization page and sharing
+
+Set `SITE` at the top of `game.js` to the live address to add it to shared results.
 
 ## Status
 
