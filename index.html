@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>First Impression</title>
+<meta name="claude:search" content="A playable law trivia game. Players get seven legal prompts against a 30 second clock, and the rarity of each correct answer decides how many marble stairs a small lawyer climbs, from small claims up through trial and appeals to the Supreme Court at the summit. Red velvet and white marble illustrated switchback staircase. A daily rare-answer game in the family of Krillion, with practice packs and a shareable result.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Libre+Franklin:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#a5142b;--deep:#7d0c1f;--ink:#1a1214;--paper:#fff;--mist:#f3ecee;--gold:#f2c14e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--red:#7d0c1f;--deep:#560614}}
+:root[data-theme=dark]{--red:#7d0c1f;--deep:#560614}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.5 'Libre Franklin',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.q{font-family:'Libre Caslon Text',Georgia,serif;line-height:1.12;margin:0}
+header{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between;color:#fff;padding:16px max(5vw,16px) 0;padding-bottom:12px}
+h1{font-size:32px}header p{margin:0}
+#game{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);background:linear-gradient(90deg,var(--red) 45%,var(--paper) 45%)}
+#scene{position:sticky;top:0;display:block;width:100%;height:min(82vh,720px);min-height:560px;background:var(--red)}
+#cam.pan{transition:transform 1.6s cubic-bezier(.5,0,.2,1)}
+.walk #legA,.walk #legB{animation:s .16s infinite alternate}.walk #legB{animation-direction:alternate-reverse}
+#legA,#legB{transform-box:fill-box;transform-origin:50% 0}
+@keyframes s{from{transform:rotate(-26deg)}to{transform:rotate(26deg)}}
+main{background:var(--paper);padding:0 clamp(16px,3.4vw,56px) 36px}main>*{max-width:680px}
+@media(max-width:720px){#game{grid-template-columns:minmax(0,1fr);background:var(--paper)}#scene{position:static;height:min(40vh,330px);min-height:250px}}
+#docket{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:16px 0 20px;list-style:none;margin-block:0}
+#docket li{height:32px;border-radius:4px;background:var(--mist);display:grid;place-items:center;font-weight:700;font-size:14px}
+#docket li.now{box-shadow:inset 0 0 0 2px var(--red)}
+.t0{background:#ddd2d5!important;color:#5b4c50}.t1{background:#e9d3d8!important}.t2{background:#dfa3ae!important}.t3{background:#c9485d!important;color:#fff}.t4{background:#8c1024!important;color:#fff}.t5{background:var(--gold)!important;color:#1a1214}
+.q{font-size:clamp(25px,3.2vw,36px);margin-bottom:16px;text-wrap:balance}
+form{display:flex;gap:8px}
+input{flex:1;font:600 18px 'Libre Franklin',sans-serif;height:52px;padding:0 14px;border:2px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink)}
+button{font:700 16px 'Libre Franklin',sans-serif;min-height:52px;padding:0 20px;border:0;border-radius:6px;background:var(--ink);color:#fff;cursor:pointer}
+button.alt{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+button:hover{filter:brightness(1.25)}button.alt:hover{filter:none;background:var(--mist)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#clock{height:8px;background:var(--mist);border-radius:4px;margin:14px 0 6px;overflow:hidden}#clock i{display:block;height:100%;width:100%;background:var(--red);transform-origin:0 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+#msg{min-height:24px;margin:0}
+.ruling{display:inline-block;padding:5px 12px;border-radius:4px;font-weight:700}
+.sub{color:#5b4c50;margin:10px 0 0}
+#tiers{display:grid;gap:4px;list-style:none;padding:0;margin:20px 0 0}
+#tiers li{display:flex;justify-content:space-between;gap:12px;padding:7px 12px;border-radius:4px;font-weight:600}
+#log{list-style:none;padding:0;margin:20px 0 0}#log li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-top:1px solid #dcd0d3}#log small{grid-column:1/-1;color:#5b4c50;font-size:14px}
+#log b+span{align-self:start;font-size:14px;padding:2px 9px}
+section.packs{background:var(--deep);color:#fff;padding:32px max(5vw,16px) 40px}
+.packs>*{max-width:1000px;margin-inline:auto}
+#shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+#shelf button{text-align:left;background:#fff;color:var(--ink);padding:16px;min-height:120px;display:flex;flex-direction:column;gap:6px;font-weight:400;border-bottom:8px solid var(--gold)}
+#shelf b{font:700 21px 'Libre Caslon Text',Georgia,serif}#shelf span{font-weight:700;font-size:14px;margin-top:auto}
+#shelf button:hover{filter:none;background:var(--mist)}
+.note{font-size:14px;margin-bottom:0}
+@media(prefers-reduced-motion:reduce){#cam.pan{transition:none}.walk #legA,.walk #legB{animation:none}}
+</style></head><body>
+<header><h1>First Impression</h1><p id="meta"></p></header>
+<div id="game"><svg id="scene" viewBox="0 0 560 620" role="img" aria-label="A lawyer climbing marble stairs through the courts, with the Supreme Court at the summit">
+<defs><linearGradient id="fold"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset=".45" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient>
+<linearGradient id="col"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#f3e6e6"/><stop offset="1" stop-color="#cfaeb2"/></linearGradient></defs>
+<g id="drape"></g>
+<g id="cam"><g id="stairs"></g><g id="marks"></g>
+<g id="hero"><g id="face"><ellipse cx="0" cy="1" rx="22" ry="4" fill="#000" opacity=".22"/>
+<g id="legA"><path d="M-3-32 L-4-3 L6-3" stroke="#1a1214" stroke-width="8" fill="none" stroke-linejoin="round"/></g><g id="legB"><path d="M3-32 L3-3 L13-3" stroke="#35262a" stroke-width="8" fill="none" stroke-linejoin="round"/></g>
+<path d="M-14-30 Q-17-66-6-72 L8-72 Q17-64 14-30Z" fill="#1a1214"/><path d="M-1-72 L10-72 L6-52Z" fill="#fff"/><path d="M4-71 L7-70 L8-55 L5-50 L3-55Z" fill="#f2c14e"/>
+<path d="M-7-66 Q-19-52-12-38" stroke="#35262a" stroke-width="8" fill="none" stroke-linecap="round"/>
+<rect x="-29" y="-38" width="30" height="21" rx="3" fill="#8a5524"/><rect x="-29" y="-38" width="30" height="8" rx="3" fill="#a96c33"/><path d="M-19-38v-5h10v5" stroke="#5c3512" stroke-width="3" fill="none"/><rect x="-16" y="-33" width="5" height="6" fill="#f2c14e"/>
+<circle cx="3" cy="-84" r="13" fill="#c98e63"/><path d="M-11-83 Q-14-101 3-100 Q16-100 16-90 Q6-93 0-90 Q-2-82-7-78Z" fill="#1a1214"/><circle cx="10" cy="-84" r="1.8" fill="#1a1214"/><path d="M7-77q4 2 7-1" stroke="#1a1214" stroke-width="1.6" fill="none"/></g><text id="plus" y="-112" text-anchor="middle" fill="#f2c14e" stroke="#560614" stroke-width="5" paint-order="stroke" font-family="Libre Franklin,sans-serif" font-weight="700" font-size="30"></text></g></g></svg>
+<main><ol id="docket" aria-label="Your seven prompts"></ol><div id="play" aria-live="polite"></div></main></div>
+<section class="packs"><h2>Practice packs</h2><div id="shelf"></div>
+<p class="note">Prototype: rarity is estimated by hand until enough people have played, and payments are not connected, so every pack is open. An independent game, not affiliated with Krillion. Trivia, not legal advice.</p></section>
+<script src="prompts.js"></script>
+<script>{
+const $=i=>document.getElementById(i),TIERS=['Out of time','Obvious','Familiar','Uncommon','Rare','One of a kind'],PTS=[0,1,3,6,9,12],LEN=30;
+const TOP=50,STAGES=['Small claims','Trial court','Court of appeals','En banc review','Cert petition','Supreme Court'];
+const PACKS=[['pop','Courtroom drama','Fictional lawyers, films and courtroom regulars.','Free'],['bench','Bench and Bill of Rights','Justices, landmark cases, courts and amendments.','Supporter pack'],['1l','1L survival','Torts, crimes, contracts, hearsay, objections and Latin.','Supporter pack']];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,' and ').replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').replace(/\b(vs|versus)\b/g,'v').trim().replace(/^(the|a|an) /,'').replace(/ (amendment|court)$/,'');
+for(const p of PROMPTS){p.all=[];p.map=new Map();p.a.forEach((s,i)=>s.split(';').forEach(e=>{const al=e.split('|'),o={n:al[0],t:i+1};p.all.push(o);if(p.last)al.push(al[0].split(' ').pop());al.forEach(x=>{const k=norm(x);if(!p.map.has(k))p.map.set(k,o)})}))}
+const dist=(a,b)=>{let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let d=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,d+(a[i-1]!==b[j-1]));d=t}}return r[b.length]};
+function find(p,s){const k=norm(s);if(!k)return null;if(p.map.has(k))return p.map.get(k);const lim=k.length>8?2:k.length>4?1:0;if(!lim)return null;let best=lim+1,hit=null,tie=false;for(const[a,o]of p.map){if(a.length<4||Math.abs(a.length-k.length)>lim)continue;const d=dist(k,a);if(d<best){best=d;hit=o;tie=false}else if(d===best&&o!==hit)tie=true}return tie?null:hit}
+const store={get(k){try{return JSON.parse(localStorage.getItem('fi-'+k))}catch{return null}},set(k,v){try{localStorage.setItem('fi-'+k,JSON.stringify(v))}catch{}}};
+const now=new Date(),day=Math.round(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5),byId=id=>PROMPTS.find(p=>p.id===id);
+function shuffle(a,seed){a=[...a];for(let i=a.length-1;i>0;i--){seed=(Math.imul(seed^seed>>>15,2246822519)+i*7919)>>>0;const j=seed%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const daily=()=>{const s=shuffle(PROMPTS.map(p=>p.id),(day>>1)*2654435761>>>0);return day%2?s.slice(7):s.slice(0,7)};
+let g=null,timer=0;
+const goal=()=>g?Math.round(TOP*g.ids.length/7):TOP,sum=(k=1e9)=>g?g.log.slice(0,k).reduce((n,l)=>n+PTS[l.t],0):0,score=()=>Math.min(goal(),sum()),pos=k=>Math.min(TOP,sum(k)*TOP/goal()),stage=()=>STAGES[Math.floor(pos()/10)],won=()=>sum()>=goal();
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+let d='';for(let i=0;i<10;i++)d+=`<rect x="${i*56}" y="-600" width="56" height="2400" fill="url(#fold)"/>`;$('drape').innerHTML=d;
+// Five switchback flights of ten steps. Even flights climb right, odd flights climb left.
+const RX=32,RY=20,at=n=>{const f=Math.min(4,Math.floor(n/10)),k=n-f*10,x=f%2?440-k*RX:120+k*RX;return{x,y:-Math.ceil(n-1e-6)*RY,dir:f%2?-1:1}};
+d='';
+for(let f=4;f>=0;f--){const y0=-f*200;let p='',tr='';for(let k=0;k<10;k++){const a=f%2?440-k*RX:120+k*RX,b=a+(f%2?-RX:RX),y=y0-(k+1)*RY;p+=`${k?'L':'M'}${a} ${y+RY}L${a} ${y}L${b} ${y}`;tr+=`<rect x="${Math.min(a,b)}" y="${y}" width="${RX}" height="5" fill="#fff"/><rect x="${a-(f%2?3:0)}" y="${y}" width="3" height="${RY}" fill="#b98a92"/>`}
+const e=f%2?120:440;p+=`L${e} ${y0-200+26}L${f%2?440:120} ${y0+26}Z`;d+=`<path d="${p}" fill="${f%2?'#ecd9dc':'#f7ebed'}"/>${tr}`;
+if(f<4){const L=f%2?0:440,y=y0-200;d+=`<rect x="${L}" y="${y}" width="120" height="26" fill="#fff"/><rect x="${L}" y="${y+20}" width="120" height="6" fill="#cfaeb2"/>${door(L+60,y,STAGES[f+1])}`}}
+function door(x,y,t){const w=t.length*9.4+22,l=Math.max(6,Math.min(554-w,x-w/2));return`<path d="M${x-36} ${y}v-78a36 36 0 0 1 72 0v78z" fill="#fff"/><path d="M${x-27} ${y}v-76a27 27 0 0 1 54 0v76z" fill="#4a0612"/><path d="M${x} ${y}v-103" stroke="#7d0c1f" stroke-width="2"/><rect x="${l}" y="${y-152}" width="${w}" height="31" rx="3" fill="#1a1214"/><text x="${l+w/2}" y="${y-131}" text-anchor="middle" fill="#fff" font-family="Libre Franklin,sans-serif" font-weight="700" font-size="17">${t}</text>`}
+d+='<rect x="-900" y="0" width="2400" height="900" fill="#fff"/>'+door(60,0,STAGES[0]);
+d+='<rect x="40" y="-1000" width="520" height="26" fill="#fff"/><rect x="40" y="-980" width="520" height="6" fill="#cfaeb2"/><g transform="translate(0,-1000)"><path d="M40-190L300-275L560-190Z" fill="#fff"/><path d="M95-197L300-263L505-197Z" fill="#e3c9cc"/><circle cx="300" cy="-219" r="13" fill="#f2c14e"/><rect x="40" y="-190" width="520" height="40" fill="#f7ebed"/><text x="300" y="-162" text-anchor="middle" fill="#1a1214" font-family="Libre Caslon Text,Georgia,serif" font-weight="700" font-size="25">Supreme Court</text><rect x="60" y="-150" width="480" height="150" fill="#4a0612"/><rect x="270" y="-118" width="60" height="118" fill="#f2c14e"/><path d="M300-118v118" stroke="#a5742a" stroke-width="3"/>';
+for(let i=0;i<6;i++){const x=62+i*88;d+=`<rect x="${x}" y="-150" width="34" height="150" fill="url(#col)"/><rect x="${x-5}" y="-150" width="44" height="9" fill="#fff"/><rect x="${x-5}" y="-9" width="44" height="9" fill="#fff"/>`}
+$('stairs').innerHTML=d+'</g>';
+
+let shown=0,raf=0;
+function cam(pan){const s=$('scene'),h=560*s.clientHeight/(s.clientWidth||1);s.setAttribute('viewBox',`0 0 560 ${h}`);const c=$('cam');c.classList.toggle('pan',!!pan);
+if(!g||g.on==='end'){if(h>420){const k=Math.min(1,h/1370);c.style.transform=`translate(${280-280*k}px,${h-50*k}px) scale(${k})`;return}if(!g){c.style.transform='translate(0,1300px)';return}}
+const y=Math.max(h-60,Math.min(1300,h*.72-at(shown).y));c.style.transform=`translate(0,${y}px)`}
+function place(){const p=at(shown),top=shown>=TOP;$('hero').style.transform=`translate(${top?250:p.x}px,${p.y}px)`;$('face').setAttribute('transform',`scale(${top?1:p.dir},1)`)}
+function marks(){$('marks').innerHTML=g?g.log.map((l,i)=>{if(!l.t)return'';const n=pos(i+1);if(n>=TOP)return'';const p=at(n);return`<path d="M${p.x} ${p.y}v-46" stroke="#1a1214" stroke-width="3"/><path d="M${p.x} ${p.y-46}h30l-7 10 7 10h-30z" fill="#f2c14e"/><text x="${p.x+11}" y="${p.y-31}" text-anchor="middle" font-family="Libre Franklin,sans-serif" font-weight="700" font-size="14" fill="#1a1214">${i+1}</text>`}).join(''):''}
+const ro=new ResizeObserver(()=>{cam();place()});ro.observe($('scene'));
+function walk(gain){cancelAnimationFrame(raf);const from=shown,to=pos(),t0=performance.now(),ms=calm?0:Math.min(2200,Math.abs(to-from)*150);$('plus').textContent=gain?'+'+gain:'';
+if(!ms){shown=to;place();cam(true);marks();return}
+$('scene').classList.add('walk');cam();
+const go=t=>{const k=Math.max(0,Math.min(1,(t-t0)/ms));shown=from+(to-from)*k;place();cam();if(k<1)raf=requestAnimationFrame(go);else{$('scene').classList.remove('walk');marks();if(g?.on==='end')cam(true)}};raf=requestAnimationFrame(go)}
+function docket(){$('docket').innerHTML=Array.from({length:g?g.ids.length:7},(_,i)=>{const l=g?.log[i];return`<li class="${l?'t'+l.t:g&&i===g.i&&g.on!=='end'?'now':''}">${l?'+'+PTS[l.t]:i+1}</li>`}).join('');const s=store.get('streak');$('meta').textContent=g?`${stage()}, ${goal()-score()?goal()-score()+' steps from the '+(stage()==='Cert petition'?'Supreme Court':'summit'):'summit reached'}`:now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+(s?.n&&day-s.d<2?`, ${s.n}-day streak`:'')}
+function home(){clearInterval(timer);g=null;shown=0;docket();place();marks();cam(true);const done=store.get('day');
+if(done?.day===day){g=done.g;return end()}
+$('play').innerHTML=`<h2 class="q">Climb to the Supreme Court</h2><p>Your case starts in small claims, 50 steps below the summit. You have seven answers to get it there, and the rarer each answer is, the further it climbs. You get 30 seconds per prompt, and a wrong guess costs three. Once per game you can object, strike an answer and try for a rarer one.</p><div class="row"><button id="go">Start today's climb</button></div><ul id="tiers">${[5,4,3,2,1].map(t=>`<li class="t${t}"><span>${TIERS[t]}</span><span>${PTS[t]} step${t>1?'s':''}</span></li>`).join('')}</ul>`;
+$('go').onclick=()=>start(daily(),'daily')}
+function start(ids,mode){g={ids,mode,i:0,log:[],obj:1,struck:null,left:LEN,on:'ask'};shown=0;place();marks();cam(true);ask()}
+function ask(){const p=byId(g.ids[g.i]);g.on='ask';docket();
+$('play').innerHTML=`<h2 class="q">${esc(p.q)}</h2><form id="f"><input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer" placeholder="${g.struck?'Something rarer':'Your answer'}"><button>Submit</button></form><div id="clock"><i></i></div><p id="msg">${g.struck?'Struck: '+esc(g.struck)+'. Your next answer is final.':''}</p>`;
+const inp=$('answer');inp.focus({preventScroll:true});let endAt=Date.now()+g.left*1000;clearInterval(timer);
+const bar=$('clock').firstElementChild;timer=setInterval(()=>{g.left=Math.max(0,(endAt-Date.now())/1000);bar.style.transform=`scaleX(${g.left/LEN})`;if(!g.left)rule(null)},100);
+$('f').onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;const o=find(p,v);if(o&&o.n!==g.struck)return rule(o);if(o)$('msg').textContent='That one was struck. Try another.';else{endAt-=3000;$('msg').textContent=`"${v}" is not in our record. Three seconds lost.`}inp.select()}}
+function rule(o){clearInterval(timer);g.log.push({id:g.ids[g.i],n:o?.n||'No answer',t:o?.t||0});g.on='ruled';walk(PTS[o?.t||0]);ruled()}
+function rarer(p,l){const top=p.all.filter(o=>o.t>Math.max(l.t,2)&&o.n!==l.n);return shuffle(top.length?top:p.all.filter(o=>o.t===5&&o.n!==l.n),day*31+l.n.length+g.i).slice(0,3).map(o=>o.n).join(', ')}
+function ruled(){const l=g.log[g.i],p=byId(l.id),lastQ=won()||g.i===g.ids.length-1,can=g.obj&&!won()&&l.t>0&&l.t<5;docket();
+$('play').innerHTML=`<p class="ruling t${l.t}">${TIERS[l.t]}: ${l.t?`up ${PTS[l.t]} step${PTS[l.t]===1?'':'s'}`:'no climb'}</p><h2 class="q" style="margin-top:12px">${esc(l.n)}</h2><p class="sub">${l.t===5?'Also rare':'Rarer answers'}: ${esc(rarer(p,l))}.</p><div class="row"><button id="next">${won()?'Enter the Supreme Court':lastQ?'See your climb':'Next prompt'}</button>${can?'<button class="alt" id="obj">Object and try again</button>':''}</div>`;
+if(can){$('play').querySelector('.sub').textContent='You can object once per game. If you do, you slide back down, this answer is struck and the next one is final, with 15 seconds on the clock.'}
+$('next').onclick=()=>{g.i++;g.struck=null;g.left=LEN;lastQ?finish():ask()};$('next').focus({preventScroll:true});
+if(can)$('obj').onclick=()=>{g.obj=0;g.struck=l.n;g.log.pop();g.left=15;walk();ask()}}
+function finish(){g.on='end';if(g.mode==='daily'){const s=store.get('streak');store.set('streak',{d:day,n:s&&day-s.d===1?s.n+1:s?.d===day?s.n:1});store.set('day',{day,g})}end()}
+function end(){g.on='end';docket();walk();const n=score(),w=won(),max=goal(),st=stage(),k=g.log.findIndex((_,i)=>sum(i+1)>=max)+1;
+const line=w?(k<g.ids.length?`You made the summit with ${g.ids.length-k} answer${g.ids.length-k>1?'s':''} to spare.`:'You made the summit on your last answer.'):`You finished ${max-n} step${max-n>1?'s':''} short of the Supreme Court. Rarer answers climb further.`;
+$('play').innerHTML=`<h2 class="q">${w?`You reached the Supreme Court in ${k} answers`:`Your case stopped at ${{'Small claims':'small claims','Trial court':'the trial court','Court of appeals':'the court of appeals','En banc review':'en banc review','Cert petition':'the cert petition'}[st]}`}</h2><p>${line}</p><div class="row"><button id="copy">Copy result</button>${g.mode==='daily'?'':'<button class="alt" id="home">Back to today\'s climb</button>'}</div><p id="msg" class="sub"></p><ul id="log">${g.log.map(l=>{const p=byId(l.id);return`<li><b>${esc(l.n)}</b><span class="ruling t${l.t}">${TIERS[l.t]}, +${PTS[l.t]}</span><small>${esc(p.q)}. You could have said ${esc(rarer(p,l))}.</small></li>`}).join('')}</ul>`;
+$('copy').onclick=async()=>{const t=`First Impression, ${g.mode==='daily'?now.toLocaleDateString('en-US',{month:'short',day:'numeric'}):'practice'}\n${w?`Reached the Supreme Court in ${k}/${g.ids.length}`:`${st}, ${n}/${max} steps up`}\n${g.log.map(l=>['⬛','⬜','🟫','🟧','🟥','🟨'][l.t]).join('')}`;try{await navigator.clipboard.writeText(t);$('msg').textContent='Copied. Paste it in a group chat.'}catch{$('msg').textContent=t}};
+if($('home'))$('home').onclick=home}
+$('shelf').innerHTML=PACKS.map(p=>`<button data-p="${p[0]}"><b>${p[1]}</b>${p[2]}<span>${p[3]}</span></button>`).join('');
+$('shelf').onclick=e=>{const b=e.target.closest('button');if(!b)return;start(shuffle(PROMPTS.filter(p=>p.pack===b.dataset.p).map(p=>p.id),Date.now()>>>0),'pack');scrollTo({top:0,behavior:'smooth'})};
+const boot=s=>{if(s?.g&&s.day===day){g=s.g;({ask,ruled,end})[g.on]?.();if(g.on!=='end'){shown=pos();place();marks();cam()}}else home()};
+const h=window.claude?.hot;h?.snapshot?.(()=>({g,day}));h?.ready?h.ready(boot):boot(h?.data);
+window.FI={find,byId,PTS,get g(){return g}};
+}</script></body></html>
