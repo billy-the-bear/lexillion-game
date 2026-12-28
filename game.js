@@ -1,5 +1,6 @@
-const SITE='';// Set this to the live address and it is added to every shared result.
-// Restart buttons are for testing. They disappear by themselves once SITE is set for launch.
+// On a real web address, shared results link back to it. In a preview (a file, localhost or a Claude artifact)
+// there is no link, and restart buttons show for testing. Players on the live site never see them.
+const SITE=location.protocol==='https:'&&!window.claude&&!/claude|^localhost$/.test(location.hostname)?(location.origin+location.pathname).replace(/index\.html$/,'').replace(/\/$/,''):'';
 const TEST=!SITE;
 const NAME='Lexillion',TIERS=['Out of time','Obvious','Familiar','Uncommon','Rare','Deep cut','The best answer'],LEAP=[0,100,500,1200,2200,3200,5000],LEN=30;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');

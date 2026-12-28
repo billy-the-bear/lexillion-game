@@ -29,7 +29,9 @@ python3 -m http.server
 - `scene.js`: draws the scenery and the climb behind the page
 - `game.js`: the rules, typewriter, customization page, results page and sharing
 
-Set `SITE` at the top of `game.js` to the live address to add it to shared results. Until it is set, the game shows restart buttons for testing. Setting it removes them.
+## Put it online
+
+The site is plain files, so any static host works. On GitHub Pages: Settings, Pages, "Deploy from a branch", `main`, `/ (root)`, Save. The live site adds its own address to shared results. Restart buttons show only in previews (a local file, localhost or a Claude artifact), never on the live site.
 
 ## Status
 
